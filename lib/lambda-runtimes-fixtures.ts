@@ -15,10 +15,10 @@ export function lambdaPythonMagicNumber(python: string): string {
   return printed.stdout.trim();
 }
 
-/** Every `lambda.Runtime.<NAME>` written in the CDK sources under `root` (specs left out), as `file: literal`, by file. */
+/** Every `lambda.Runtime.<NAME>` written in the deployed CDK sources under `root` (specs and fixtures left out), as `file: literal`, by file. */
 export function firstPartyRuntimeLiterals(root: string): string[] {
   return listFiles(root)
-    .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts'))
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.spec.ts') && !file.endsWith('-fixtures.ts'))
     .flatMap((file) => [...fs.readFileSync(path.join(root, file), 'utf8').matchAll(/lambda\.Runtime\.[A-Z0-9_]+/gu)]
       .map((match) => `${file}: ${match[0]}`));
 }

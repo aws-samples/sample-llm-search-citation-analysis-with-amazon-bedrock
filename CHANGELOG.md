@@ -42,7 +42,10 @@ process.
     `AwsCustomResource`) and `python3.13` for `BucketDeployment` (web, `config.json`). The new
     `LambdaRuntimesAspect` (`lib/constructs/lambda-runtimes-aspect.ts`, applied in `bin/`) moves them to
     `nodejs26.x` and `python3.15`. CDK's AWS CLI layer (aws-cli 1.46.3) was checked to run on Python 3.15. Every
-    function in all six stacks now runs `python3.15` or `nodejs26.x`.
+    function in all six stacks now runs `python3.15` or `nodejs26.x` (`cdk synth --all`).
+    `lib/constructs/lambda-runtimes-aspect.spec.ts` checks the aspect on each kind of CDK helper and that `bin/`
+    applies it to the whole app. `lib/lambda-runtimes.spec.ts` skips its magic-number check on a machine with no
+    local CPython 3.15 (Docker only).
 - The dependency audit resolves the layers for the Python in `.python-version` (`scripts/dependency-audit.mjs`).
 - README, CONTRIBUTING, the PR template, the About › Licenses tab and the review and triage prompts name Python 3.15
   and Node.js 26.
