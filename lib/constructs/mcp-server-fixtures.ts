@@ -15,6 +15,7 @@ import {
 } from '../citation-analysis-stack-fixtures';
 import { McpServer } from './mcp-server';
 import { McpState } from './mcp-state';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 
 export const MCP_FUNCTION_NAME = 'CitationAnalysis-Mcp';
 export const TEST_REGION = 'eu-west-1';
@@ -43,14 +44,14 @@ export function synthesizeMcpServer(): SynthesizedMcpServer {
   const userPool = new cognito.UserPool(stack, 'UserPool');
   const sharedLayer = new lambda.LayerVersion(stack, 'SharedLayer', {
     code: lambda.Code.fromBucket(s3.Bucket.fromBucketName(stack, 'LayerBucket', 'layer-bucket'), 'shared-layer.zip'),
-    compatibleRuntimes: [lambda.Runtime.PYTHON_3_12],
+    compatibleRuntimes: [LAMBDA_PYTHON_RUNTIME],
   });
   const apiFunctions = Object.fromEntries(
     Object.entries(STUB_ROUTER_FUNCTIONS).map(([router, functionName]) => [
       router,
       new lambda.Function(stack, functionName, {
         functionName,
-        runtime: lambda.Runtime.PYTHON_3_12,
+        runtime: LAMBDA_PYTHON_RUNTIME,
         handler: 'handler.handler',
         code: lambda.Code.fromInline('def handler(event, context):\n    return event\n'),
       }),

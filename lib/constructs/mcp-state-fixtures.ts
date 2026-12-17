@@ -9,6 +9,7 @@ import {
   statementActions,
 } from '../citation-analysis-stack-fixtures';
 import { McpState, readMcpLimits, type McpLimits } from './mcp-state';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 
 export const STATE_TEST_FUNCTION_NAME = 'Stub-McpServer';
 
@@ -27,9 +28,9 @@ export function synthesizeMcpState(context: Record<string, unknown> = {}): Synth
   const stack = stackWithContext(context);
   const state = new McpState(stack, 'McpState', { limits: readMcpLimits(stack) });
   const serverFunction = new lambda.Function(stack, 'StubServer', {
-    code: lambda.Code.fromInline('exports.handler = async () => ({});'),
+    code: lambda.Code.fromInline('def handler(event, context):\n    return {}\n'),
     handler: 'index.handler',
-    runtime: lambda.Runtime.NODEJS_22_X,
+    runtime: LAMBDA_PYTHON_RUNTIME,
     functionName: STATE_TEST_FUNCTION_NAME,
   });
   state.grantTo(serverFunction);

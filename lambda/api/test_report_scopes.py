@@ -577,8 +577,8 @@ class TestVisibilityGroupSurvivesAFailedKeyword:
 
 @pytest.mark.parametrize('filename', ['get-historical-trends.py', 'get-visibility-metrics.py'])
 def test_reads_through_the_pooled_scope_resource(filename):
-    sentinel = MagicMock(name='pooled-dynamodb')
-    with patch('shared.scope_params.scoped_dynamodb_resource', return_value=sentinel), patch.dict(os.environ, SCOPE_ENV):
+    pooled_resource = MagicMock(name='pooled-dynamodb')
+    with patch('shared.scope_params.scoped_dynamodb_resource', return_value=pooled_resource), patch.dict(os.environ, SCOPE_ENV):
         module = load_handler_module(_HERE, filename, module_name_for(filename, '_pooled'))
 
-    assert module.dynamodb is sentinel
+    assert module.dynamodb is pooled_resource

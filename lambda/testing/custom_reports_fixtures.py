@@ -122,7 +122,7 @@ def report_rows(count: int) -> list[dict[str, Any]]:
 
 
 @contextmanager
-def frozen_report_clock(module: ModuleType) -> Generator[None, None, None]:
+def frozen_report_clock(module: ModuleType) -> Generator[None]:
     """Pin the handler's timestamp and generated id to ``FROZEN_TIMESTAMP`` / ``REPORT_ID``."""
     with (
         patch.object(module, 'get_timestamp', return_value=FROZEN_TIMESTAMP),

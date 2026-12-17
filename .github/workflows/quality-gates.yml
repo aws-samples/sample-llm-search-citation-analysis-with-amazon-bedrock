@@ -38,17 +38,17 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: |
             package-lock.json
             web/package-lock.json
 
-      # 3.12 is the Lambda runtime, the pyright target, and the interpreter the layer builds and the CDK
-      # synth compile bytecode with (scripts/compile-python312.sh).
+      # .python-version (3.15) is the Lambda runtime, the pyright target, and the interpreter the layer builds
+      # and the CDK synth compile bytecode with (scripts/compile-python-bytecode.sh).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12'
+          python-version-file: .python-version
           cache: pip
           cache-dependency-path: lambda/requirements-dev.txt
 

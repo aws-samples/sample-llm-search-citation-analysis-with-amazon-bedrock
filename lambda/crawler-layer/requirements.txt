@@ -9,7 +9,7 @@ greenlet==3.5.6
 websockets==17.4
 
 # AgentCore 1.30.0 requires boto3/botocore >=1.44.15, while the current
-# Lambda Python 3.12 runtime image provides 1.42.x. Bundle and pin a compatible
+# Lambda Python 3.15 runtime image provides 1.43.x. Bundle and pin a compatible
 # SDK in this layer so an AWS runtime refresh cannot silently break imports.
 boto3==1.45.2
 botocore==1.45.2

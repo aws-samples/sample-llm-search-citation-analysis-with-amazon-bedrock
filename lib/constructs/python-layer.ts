@@ -4,15 +4,16 @@ import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
 import {
-  PYTHON_BYTECODE_TAG, bytecodePath, bytecodeProblem, compiledPythonCode
+  LAMBDA_PYTHON_RUNTIME, PYTHON_BYTECODE_TAG, bytecodePath, bytecodeProblem, compiledPythonCode
 } from './python-bytecode';
 
 /**
- * What a layer asset leaves out. The layer's CPython 3.12 bytecode is the
+ * What a layer asset leaves out. The layer's runtime bytecode is the
  * point of its build (see `build-layer.sh`) and ships; every other `.pyc`
- * does not: pytest (3.14 locally) imports the built shared layer and writes
- * its own caches into it, which would otherwise change the asset hash and
- * redeploy an unchanged layer.
+ * does not: pytest imports the built shared layer, and any other Python it
+ * runs under writes its own caches into it, which would otherwise change the
+ * asset hash and redeploy an unchanged layer. (Under the runtime's own
+ * version, CPython reuses the shipped hash-based bytecode and writes nothing.)
  */
 export const PYTHON_ASSET_EXCLUDES = [
   '**/*.pyc',
@@ -24,12 +25,12 @@ export const PYTHON_ASSET_EXCLUDES = [
 /** The `lambda/` directory the Python assets are read from. */
 const LAMBDA_ROOT = path.join(__dirname, '../../lambda');
 
-/** The handler code of `lambda/<directory>` (tests and caches left out), with its CPython 3.12 bytecode. */
+/** The handler code of `lambda/<directory>` (tests and caches left out), with its runtime bytecode. */
 export function lambdaSourceCode(directory: string): lambda.Code {
   return compiledPythonCode(path.join(LAMBDA_ROOT, directory));
 }
 
-/** `lambda/<directory>/<files>` only, with their CPython 3.12 bytecode; the asset hash covers just those files. */
+/** `lambda/<directory>/<files>` only, with their runtime bytecode; the asset hash covers just those files. */
 export function lambdaHandlerFilesCode(directory: string, files: string[]): lambda.Code {
   return compiledPythonCode(path.join(LAMBDA_ROOT, directory), files);
 }
@@ -52,7 +53,7 @@ class LayerNotBuiltError extends Error {
 }
 
 /**
- * The shared modules whose CPython 3.12 bytecode in the built layer is absent
+ * The shared modules whose runtime bytecode in the built layer is absent
  * ("built without precompile", or by another Python) or does not match the
  * source hash embedded in its header (stale), as report fragments.
  */
@@ -76,7 +77,7 @@ export function bytecodeProblems(sourceSharedPath: string, builtSharedPath: stri
 
 /**
  * Fail synth when the built layer is missing shared modules that exist in
- * source, or ships no current CPython 3.12 bytecode for them.
+ * source, or ships no current runtime bytecode for them.
  *
  * `lambda/layer/python/` is gitignored build output, and the existence check
  * alone passes against a *stale* build. Every handler imports `shared.*` from
@@ -154,7 +155,7 @@ export function pythonLayer(scope: Construct, id: string, spec: PythonLayerSpec)
   return new lambda.LayerVersion(scope, id, {
     layerVersionName: spec.layerVersionName,
     code: layerCode(spec.directory),
-    compatibleRuntimes: [lambda.Runtime.PYTHON_3_12],
+    compatibleRuntimes: [LAMBDA_PYTHON_RUNTIME],
     description: spec.description,
     removalPolicy: cdk.RemovalPolicy.DESTROY,
   });

@@ -81,7 +81,7 @@ check_prerequisites() {
         node_version=$(node --version)
         print_success "Node.js installed: $node_version"
     else
-        print_error "Node.js is not installed. Please install Node.js 20+ first."
+        print_error "Node.js is not installed. Please install Node.js 26 (see .node-version) first."
         all_good=false
     fi
     
@@ -101,7 +101,7 @@ check_prerequisites() {
         python_version=$(python3 --version)
         print_success "Python installed: $python_version"
     else
-        print_error "Python 3 is not installed. Please install Python 3.12+."
+        print_error "Python 3 is not installed. Please install Python 3.15 (see .python-version)."
         all_good=false
     fi
     

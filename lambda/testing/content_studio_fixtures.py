@@ -53,7 +53,7 @@ def load_content_studio_module(module_name: str) -> Any:
 def patched_content_studio(
     module: Any,
     resource: MagicMock,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Patch one loaded handler's DynamoDB resource."""
     with patch.object(module, "dynamodb", resource):
         yield
@@ -393,7 +393,7 @@ def patched_stream_worker(
     module: Any,
     resource: MagicMock,
     generation: MagicMock,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """Patch stream worker dependencies while retaining the real claim path."""
     with (
         patch.object(module, "dynamodb", resource),

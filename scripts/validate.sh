@@ -135,7 +135,7 @@ LOGS
 
 PREREQUISITES (once per clone; CONTRIBUTING.md, "Local gates")
   npm install && (cd web && npm install)
-  python3.12 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt
+  python3.15 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt   (the Python in .python-version)
   bash lambda/layer/build-layer.sh && bash lambda/crawler-layer/build-layer.sh   (again after lambda/shared/ changes)
   gitleaks, actionlint, zizmor on PATH (macOS: brew install gitleaks actionlint zizmor); shellcheck optional
   A missing tool fails its step with an install hint; it is never skipped silently.

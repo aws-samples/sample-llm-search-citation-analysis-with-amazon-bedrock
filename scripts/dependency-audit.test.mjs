@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import {
   IGNORE_FILE,
+  LAMBDA_PYTHON_VERSION,
   NPM_DIRS,
   PIP_TARGETS,
   classify,
@@ -214,4 +215,10 @@ test('the committed ignore file parses, and the targets are both lockfiles, both
   assert.deepEqual(NPM_DIRS, ['.', 'web'])
   assert.deepEqual(PIP_TARGETS.filter((t) => t.gating).map((t) => t.file), ['lambda/layer/requirements.txt', 'lambda/crawler-layer/requirements.txt'])
   assert.deepEqual(PIP_TARGETS.filter((t) => !t.gating).map((t) => t.file), ['lambda/requirements-dev.txt'])
+})
+
+test('the layers are resolved for the Lambda runtime CPython in .python-version, 3.15', () => {
+  assert.equal(LAMBDA_PYTHON_VERSION, '3.15')
+  const layerArgs = PIP_TARGETS.find((t) => t.file === 'lambda/layer/requirements.txt').resolveArgs
+  assert.equal(layerArgs[layerArgs.indexOf('--python-version') + 1], '3.15')
 })

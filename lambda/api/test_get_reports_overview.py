@@ -268,34 +268,34 @@ def test_load_sibling_returns_callable_for_valid_sibling_attribute(overview_mod)
 
 def test_trends_helper_loads_the_trend_view_of_the_trends_handler(overview_mod):
     overview_mod._sibling_cache.clear()
-    sentinel = object()
+    marker = object()
     overview_mod._load_sibling = lambda filename, attr: (
-        (lambda *_a, **_k: sentinel) if (filename, attr) == ('get-historical-trends.py', 'trends_for_scope')
+        (lambda *_a, **_k: marker) if (filename, attr) == ('get-historical-trends.py', 'trends_for_scope')
         else (_ for _ in ()).throw(AssertionError(f'unexpected {filename!r} {attr!r}'))
     )
 
-    assert overview_mod._trends_helper()() is sentinel
+    assert overview_mod._trends_helper()() is marker
 
 
 def test_trends_helper_returns_cached_value_on_subsequent_call(overview_mod):
     overview_mod._sibling_cache.clear()
-    sentinel = object()
-    overview_mod._load_sibling = lambda *_a, **_k: lambda *_args, **_kwargs: sentinel
+    marker = object()
+    overview_mod._load_sibling = lambda *_a, **_k: lambda *_args, **_kwargs: marker
     overview_mod._trends_helper()
 
     def _explode(*_a, **_k):
         raise AssertionError('cache miss on second call')
     overview_mod._load_sibling = _explode
 
-    assert overview_mod._trends_helper()() is sentinel
+    assert overview_mod._trends_helper()() is marker
 
 
 def test_recs_helper_populates_cache_on_first_call(overview_mod):
     overview_mod._sibling_cache.clear()
-    sentinel = ['rec-1']
+    marker = ['rec-1']
     overview_mod._load_sibling = lambda filename, attr: (
-        (lambda _config: sentinel) if attr == 'generate_rule_based_recommendations'
+        (lambda _config: marker) if attr == 'generate_rule_based_recommendations'
         else (_ for _ in ()).throw(AssertionError(f'unexpected {attr!r}'))
     )
 
-    assert overview_mod._recs_helper()({}) is sentinel
+    assert overview_mod._recs_helper()({}) is marker

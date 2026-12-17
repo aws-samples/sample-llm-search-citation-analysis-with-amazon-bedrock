@@ -58,7 +58,7 @@ class _Http:
 
 
 @contextmanager
-def _serpapi_answers(*answers: Any, clock: Any = 0.0) -> Generator[_Http, None, None]:
+def _serpapi_answers(*answers: Any, clock: Any = 0.0) -> Generator[_Http]:
     """``requests.get`` answers ``answers`` in order (an exception is raised); jitter is x1.
 
     ``clock`` is ``time.monotonic``'s return value, or a list of successive readings.

@@ -239,7 +239,7 @@ class TestCreatePendingContent:
     @staticmethod
     @contextmanager
     def _table(put_raises: Exception | None = None,
-               get_item_return: dict | None = None) -> Generator[MagicMock, None, None]:
+               get_item_return: dict | None = None) -> Generator[MagicMock]:
         """Point the module at a fake table and at `_FakeClientError` for the block.
 
         `ClientError` is swapped so the handler's `except` catches the fake the

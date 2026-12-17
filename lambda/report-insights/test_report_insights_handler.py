@@ -75,7 +75,7 @@ def _worker(
     keywords: list[dict] | None = None,
     search: MagicMock | None = None,
     brand_config_table: MagicMock | None = None,
-) -> Generator[MagicMock, None, None]:
+) -> Generator[MagicMock]:
     """The worker over `keywords` (`_KEYWORDS`) and `rows`, the model answering `reply`; yields the ReportInsights table.
 
     `search` replaces the SearchResults stub that answers `rows`; `brand_config_table` holds the market list.

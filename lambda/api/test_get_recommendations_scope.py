@@ -59,7 +59,7 @@ def recommendations() -> ModuleType:
 
 
 @contextmanager
-def action_center(module: ModuleType) -> Generator[ScopedReport, None, None]:
+def action_center(module: ModuleType) -> Generator[ScopedReport]:
     """The handler over ``GAP_ROWS``, with the status join answering no rows.
 
     The table names stay in the environment for the call: without a scope the
@@ -171,7 +171,7 @@ class TestLlmPass:
         assert body['llm_enhanced'] == [{'type': 'llm', 'priority': 'high', 'title': 'From the model'}]
 
     @pytest.fixture
-    def silent_llm(self, recommendations) -> Generator[tuple[ScopedReport, MagicMock], None, None]:
+    def silent_llm(self, recommendations) -> Generator[tuple[ScopedReport, MagicMock]]:
         """The Action Center with an LLM pass that answers nothing."""
         llm = MagicMock(return_value=([], 'ok'))
         with action_center(recommendations) as report, patch.object(recommendations, 'generate_llm_recommendations', llm):

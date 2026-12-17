@@ -48,7 +48,7 @@ Set up the Python toolchain and build both Lambda layers once:
 
 ```bash
 npm install && (cd web && npm install)
-python3.12 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt
+python3.15 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt
 bash lambda/layer/build-layer.sh
 bash lambda/crawler-layer/build-layer.sh
 ```
@@ -80,7 +80,7 @@ GitHub releases). `quality-gates.yml` pins the versions CI uses.
   surviving mutant with a test or by deleting the inert code:
 
   ```bash
-  # Python (mutmut, needs Python 3.12); --patch <git-range> mutates only the changed lines
+  # Python (mutmut, needs Python 3.15, the Lambda runtime); --patch <git-range> mutates only the changed lines
   npm run mutation:python -- lambda/shared/scope_params.py lambda/shared/test_scope_params.py
   # Dashboard (Stryker); a genuinely equivalent mutant gets a `// Stryker disable` comment with the reason
   (cd web && npm run mutation -- --mutate src/hooks/useAnalysisEndpoint.ts)
@@ -167,7 +167,7 @@ read on the next push (or a re-run of the `Kiro review` workflow); posting one d
 
 - **Audit.** `npm run deps:audit` (`scripts/dependency-audit.mjs`) checks both npm lockfiles with `npm audit` and
   both Lambda layers' requirements with `pip-audit` (`pip install pip-audit`), resolved for the Lambda target
-  (CPython 3.12, x86_64). It fails on an npm production advisory of high or critical severity, an npm
+  (CPython 3.15 from `.python-version`, x86_64). It fails on an npm production advisory of high or critical severity, an npm
   development advisory of critical severity, any advisory in a layer, and an audit that could not run;
   `lambda/requirements-dev.txt` is reported only.
 - **Reviewed ignores.** An advisory that cannot reach us, or has no fix yet, goes into

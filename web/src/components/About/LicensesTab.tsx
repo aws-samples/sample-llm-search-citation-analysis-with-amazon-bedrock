@@ -64,7 +64,7 @@ const FRONTEND_DEPS = [
 const BACKEND_DEPS = [
   {
     name: 'Python',
-    version: '3.12',
+    version: '3.15',
     license: 'PSF',
     desc: 'Runtime' 
   },

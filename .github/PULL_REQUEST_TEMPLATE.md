@@ -30,7 +30,7 @@ Please describe the tests that you ran to verify your changes. Provide instructi
 * AWS Region:
 * AWS CDK CLI Version:
 * Node.js Version:
-* Python Version (Lambda runtime is 3.12):
+* Python Version (Lambda runtime is 3.15):
 
 ## Checklist:
 

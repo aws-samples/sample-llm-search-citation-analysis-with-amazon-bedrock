@@ -1,26 +1,29 @@
 #!/bin/bash
 # Check a built Lambda Python tree before it ships.
 #
-#   verify-python-artifacts.sh (--docker | --python <cpython 3.12>) \
+#   verify-python-artifacts.sh (--docker | --python <cpython of the Lambda runtime>) \
 #       [--runtime-dir <dir>] <tree> [<first-party dir under tree> ...]
 #
 # Fails (exit 1, one line per problem) unless:
-#   - every .py has `__pycache__/<name>.cpython-312.pyc` with the 3.12 magic
-#     number and the source hash of that .py (PEP 552), and no other
-#     interpreter's bytecode is present;
+#   - every .py has `__pycache__/<name>.cpython-3NN.pyc` with the magic number
+#     of the Lambda runtime's CPython (LAMBDA_PYTHON_VERSION in
+#     scripts/lambda-python-version.sh) and the source hash of that .py
+#     (PEP 552), and no other interpreter's bytecode is present;
 #   - first-party dirs are `checked-hash` (flags 0b11), everything else
 #     `unchecked-hash` (0b01): no timestamp-based bytecode anywhere;
 #   - each code object's file name is <runtime dir>/<path in tree>, so the
 #     bytes do not depend on where or on which host the tree was built;
 #   - every native extension (.so) is an x86_64 ELF, what the Lambda runtime loads.
 #
-# The check needs CPython 3.12 itself (the magic number and the source-hash key
-# are per version): --docker runs it in public.ecr.aws/lambda/python:3.12,
-# --python with the given interpreter. scripts/compile-python312.sh calls it
-# after every compile, with the interpreter it compiled with.
+# The check needs that CPython version itself (the magic number and the
+# source-hash key are per version): --docker runs it in the Lambda Python
+# image, --python with the given interpreter. scripts/compile-python-bytecode.sh
+# calls it after every compile, with the interpreter it compiled with.
 
 set -euo pipefail
 
+# shellcheck source=lambda-python-version.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lambda-python-version.sh"
 MODE=""
 PYTHON=""
 RUNTIME_DIR="/opt/python"
@@ -33,7 +36,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 if [ -z "$MODE" ] || [ $# -lt 1 ]; then
-    echo "usage: $0 (--docker | --python <python3.12>) [--runtime-dir <dir>] <tree> [<first-party dir> ...]" >&2
+    echo "usage: $0 (--docker | --python <python${LAMBDA_PYTHON_VERSION}>) [--runtime-dir <dir>] <tree> [<first-party dir> ...]" >&2
     exit 2
 fi
 
@@ -46,8 +49,8 @@ import marshal
 import os
 import sys
 
-tree, runtime_dir, first_party = sys.argv[1], sys.argv[2], sys.argv[3:]
-assert sys.version_info[:2] == (3, 12), sys.version
+wanted_version, tree, runtime_dir, first_party = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+assert "%d.%d" % sys.version_info[:2] == wanted_version, sys.version
 tag = sys.implementation.cache_tag
 problems = []
 counts = {"py": 0, "so": 0}
@@ -71,7 +74,7 @@ def check_source(path, relative):
     flags = int.from_bytes(data[4:8], "little")
     wanted = 0b11 if is_first_party(relative) else 0b01
     if data[:4] != importlib.util.MAGIC_NUMBER:
-        problems.append(f"not 3.12 bytecode: {relative}")
+        problems.append(f"not {wanted_version} bytecode: {relative}")
     elif flags != wanted:
         problems.append(f"invalidation flags {flags:#04b}, expected {wanted:#04b}: {relative}")
     elif data[8:16] != importlib.util.source_hash(source):
@@ -113,8 +116,8 @@ if [ "$MODE" = docker ]; then
         --platform linux/amd64 \
         --entrypoint "" \
         -v "$TREE":/tree:ro \
-        public.ecr.aws/lambda/python:3.12 \
-        python3.12 -c "$CHECK" /tree "$RUNTIME_DIR" "$@"
+        "$LAMBDA_PYTHON_IMAGE" \
+        "python${LAMBDA_PYTHON_VERSION}" -c "$CHECK" "$LAMBDA_PYTHON_VERSION" /tree "$RUNTIME_DIR" "$@"
 else
-    "$PYTHON" -c "$CHECK" "$TREE" "$RUNTIME_DIR" "$@"
+    "$PYTHON" -c "$CHECK" "$LAMBDA_PYTHON_VERSION" "$TREE" "$RUNTIME_DIR" "$@"
 fi

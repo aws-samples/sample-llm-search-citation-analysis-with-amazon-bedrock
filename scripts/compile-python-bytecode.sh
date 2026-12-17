@@ -1,13 +1,15 @@
 #!/bin/bash
-# Precompile a Lambda Python tree to CPython 3.12 bytecode.
+# Precompile a Lambda Python tree to bytecode of the Lambda runtime's CPython
+# (LAMBDA_PYTHON_VERSION in scripts/lambda-python-version.sh).
 #
-#   compile-python312.sh [--docker] [--runtime-dir <dir>] <tree> [<first-party dir under tree> ...]
+#   compile-python-bytecode.sh [--docker] [--runtime-dir <dir>] <tree> [<first-party dir under tree> ...]
 #
 # /var/task and /opt are read-only on Lambda, so a module shipped without its
-# `__pycache__/<name>.cpython-312.pyc` is recompiled on EVERY cold start
+# `__pycache__/<name>.cpython-3NN.pyc` is recompiled on EVERY cold start
 # (measured at 32-73% of a router's import time). Shipping the bytecode
-# removes that, but only bytecode from CPython 3.12 itself counts: the magic
-# number is per minor version and the runtime silently ignores any other.
+# removes that, but only bytecode from the runtime's own CPython version
+# counts: the magic number is per minor version and the runtime silently
+# ignores any other.
 #
 # Invalidation mode:
 #   - third-party code (everything under <tree>): `unchecked-hash`. The .pyc
@@ -25,15 +27,18 @@
 # on two hosts gave different bytes. `-d` records <runtime dir>/<path in tree>
 # instead: where Lambda mounts the tree (/opt/python for a layer, the default).
 #
-# --docker compiles inside public.ecr.aws/lambda/python:3.12 (linux/amd64),
-# the runtime's own interpreter. Without it the host needs CPython 3.12:
-# $PYTHON312, `python3.12` on PATH, or `uv` (which fetches 3.12 if needed).
+# --docker compiles inside the Lambda Python image (linux/amd64), the
+# runtime's own interpreter. Without it the host needs that CPython version:
+# $LAMBDA_PYTHON, `python3.N` on PATH, or `uv` (which fetches it if needed).
 # Any other version fails the build. The result is then checked by
 # scripts/verify-python-artifacts.sh with the same interpreter.
 
 set -euo pipefail
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lambda-python-version.sh
+source "$SCRIPTS_DIR/lambda-python-version.sh"
+PY="python${LAMBDA_PYTHON_VERSION}"
 USE_DOCKER=false
 RUNTIME_DIR="/opt/python"
 while [ $# -gt 0 ]; do
@@ -69,7 +74,7 @@ compile_commands() {
 if [ "$USE_DOCKER" = true ]; then
     FIRST_PARTY_ARGS=""
     for dir in "${FIRST_PARTY[@]+"${FIRST_PARTY[@]}"}"; do
-        FIRST_PARTY_ARGS+=" && python3.12 -m compileall -q -f -j 0 --invalidation-mode checked-hash -d '$RUNTIME_DIR/$dir' '/tree/$dir'"
+        FIRST_PARTY_ARGS+=" && $PY -m compileall -q -f -j 0 --invalidation-mode checked-hash -d '$RUNTIME_DIR/$dir' '/tree/$dir'"
     done
     # As the calling user: on Linux, files a root container writes cannot be removed by the host user
     # (the rm of python/bin below, a rebuild). HOME=/tmp gives pip a writable home.
@@ -80,30 +85,30 @@ if [ "$USE_DOCKER" = true ]; then
         -e SOURCE_DATE_EPOCH=0 \
         -e PYTHONHASHSEED=0 \
         -v "$TREE":/tree \
-        public.ecr.aws/lambda/python:3.12 \
-        bash -c "python3.12 -m compileall -q -j 0 --invalidation-mode unchecked-hash -d '$RUNTIME_DIR' /tree${FIRST_PARTY_ARGS}"
+        "$LAMBDA_PYTHON_IMAGE" \
+        bash -c "$PY -m compileall -q -j 0 --invalidation-mode unchecked-hash -d '$RUNTIME_DIR' /tree${FIRST_PARTY_ARGS}"
     bash "$SCRIPTS_DIR/verify-python-artifacts.sh" --docker --runtime-dir "$RUNTIME_DIR" "$TREE" "${FIRST_PARTY[@]+"${FIRST_PARTY[@]}"}"
     exit 0
 fi
 
 PYTHON_CMD=()
-if [ -n "${PYTHON312:-}" ]; then
-    PYTHON_CMD=("$PYTHON312")
-elif command -v python3.12 &> /dev/null; then
-    PYTHON_CMD=("$(command -v python3.12)")
+if [ -n "${LAMBDA_PYTHON:-}" ]; then
+    PYTHON_CMD=("$LAMBDA_PYTHON")
+elif command -v "$PY" &> /dev/null; then
+    PYTHON_CMD=("$(command -v "$PY")")
 elif command -v uv &> /dev/null; then
-    PYTHON_CMD=("$(uv python find --no-project 3.12 2>/dev/null || true)")
+    PYTHON_CMD=("$(uv python find --no-project "$LAMBDA_PYTHON_VERSION" 2>/dev/null || true)")
     if [ -z "${PYTHON_CMD[0]}" ]; then
-        uv python install 3.12
-        PYTHON_CMD=("$(uv python find --no-project 3.12)")
+        uv python install "$LAMBDA_PYTHON_VERSION"
+        PYTHON_CMD=("$(uv python find --no-project "$LAMBDA_PYTHON_VERSION")")
     fi
 else
-    echo "CPython 3.12 not found: set PYTHON312, put python3.12 on PATH, install uv, or start Docker." >&2
+    echo "CPython $LAMBDA_PYTHON_VERSION not found: set LAMBDA_PYTHON, put $PY on PATH, install uv, or start Docker." >&2
     exit 1
 fi
 
-if ! "${PYTHON_CMD[0]}" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)'; then
-    echo "Bytecode must be compiled by CPython 3.12 (the Lambda runtime); ${PYTHON_CMD[0]} is $("${PYTHON_CMD[0]}" -V 2>&1)." >&2
+if ! "${PYTHON_CMD[0]}" -c "import sys; sys.exit(0 if sys.version_info[:2] == ($LAMBDA_PYTHON_MAJOR, $LAMBDA_PYTHON_MINOR) else 1)"; then
+    echo "Bytecode must be compiled by CPython $LAMBDA_PYTHON_VERSION (the Lambda runtime); ${PYTHON_CMD[0]} is $("${PYTHON_CMD[0]}" -V 2>&1)." >&2
     exit 1
 fi
 
