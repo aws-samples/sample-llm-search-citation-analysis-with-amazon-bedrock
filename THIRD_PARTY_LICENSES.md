@@ -67,8 +67,9 @@ provided by the Lambda runtime.
 | Library | Version | License | Purpose |
 |---------|---------|---------|---------|
 | [bedrock-agentcore](https://github.com/aws/bedrock-agentcore-sdk-python) | 1.30.0 | Apache-2.0 | Bedrock AgentCore browser sessions |
-| [Playwright](https://playwright.dev/python/) | 1.66.0 | Apache-2.0 | CDP client for the remote browser |
+| [Playwright](https://playwright.dev/python/) | 1.64.1 | Apache-2.0 | CDP client for the remote browser |
 | [greenlet](https://github.com/python-greenlet/greenlet) | 3.5.6 | MIT AND PSF-2.0 | Playwright dependency |
+| [pyee](https://github.com/jfhbrook/pyee) | 13.0.1 | MIT | Playwright dependency |
 | [websockets](https://github.com/python-websockets/websockets) | 17.4 | BSD-3-Clause | Browser automation stream |
 | [boto3](https://github.com/boto/boto3) | 1.45.2 | Apache-2.0 | AWS SDK for Python (bundled; AgentCore needs a newer SDK than the runtime ships) |
 | [botocore](https://github.com/boto/botocore) | 1.45.2 | Apache-2.0 | boto3 core |

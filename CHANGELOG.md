@@ -11,6 +11,16 @@ process.
 
 ## [2.56.0] - 2026-12-17
 
+### Fixed
+
+- **Every crawl failed with Playwright 1.65 and later** ("Connection closed while reading from the driver"). From
+  1.65, Playwright's bundled Node driver links `libatomic.so.1`, which the Lambda Python images (3.12 and 3.15,
+  Amazon Linux 2023) do not ship, so the driver exits before it connects to the AgentCore browser. 2.55.1 had moved
+  the crawler layer to Playwright 1.66.0; the first live run of this release crawled 14 pages and stored none. The
+  crawler layer and the dev requirements pin Playwright 1.64.1 again (with pyee 13.0.1, which it needs). The crawler
+  layer build's smoke test now also starts the Playwright driver in the Lambda image, so a driver that cannot start
+  there fails the build.
+
 ### Changed
 
 - **Every Lambda function and layer runs Python 3.15** (`python3.15`, generally available on Lambda since
