@@ -109,7 +109,7 @@ function finishedReflection(status: SelfReflectionStatus | null): SelfReflection
 /** Why the wait ended without a reflection, or `null` while it may still bring one. */
 function waitingError(status: SelfReflectionStatus | null, gaveUp: boolean): string | null {
   if (status?.job?.status === 'failed') return status.job.error ?? SELF_REFLECTION_NO_RESULT;
-  if (status !== null && status.job === null && status.results.length === 0) return SELF_REFLECTION_NO_RESULT;
+  if (status?.job === null && status.results.length === 0) return SELF_REFLECTION_NO_RESULT;
   if (gaveUp) return SELF_REFLECTION_GAVE_UP;
   return null;
 }

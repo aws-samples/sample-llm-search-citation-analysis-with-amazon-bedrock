@@ -9,6 +9,66 @@ shown in the dashboard under Settings and the About modal. See
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-changelog) for the release
 process.
 
+## [2.55.1] - 2026-12-17
+
+### Security
+
+- **Every open Dependabot alert and `npm audit` finding is fixed** (alerts #181, #185–#197), and the scheduled
+  `dependency audit` workflow passes again (issue #244). `npm audit` and `pip-audit` (`npm run deps:audit`) report
+  nothing in either lockfile, either layer or the dev requirements. None of them was reachable in this app:
+  - vite 8.3.6 → 8.4.4 (critical: remote code execution through a dev server exposed with `--host`; the dashboard
+    never sets `server.host`). Development only.
+  - cross-spawn 7.0.6 → 7.1.2 (command and argument injection on Windows), lockfiles only. Development only.
+  - dompurify 3.4.17 → 3.5.1 (two `SAFE_FOR_TEMPLATES` bypasses; `MarkdownProcessor` does not use that option).
+    Ships in the dashboard.
+  - fast-xml-parser 5.12.0 → 5.12.1 (slow-input DoS in `XMLValidator`), reached through `@aws-amplify/storage`.
+    Ships in the dashboard; the web override floor is now `^5.12.1`.
+  - minimatch → 11.0.13 everywhere (four advisories). nx 24.1 and eslint-plugin-import-x 4.20 now accept
+    minimatch 11, so the nested `minimatch ^10.2.6` overrides for them are gone and both `minimatch` override floors
+    are `^11.0.13`. aws-cdk-lib 2.279.0 bundles minimatch 11.0.12, which closes the alert the bundled 10.2.6 kept
+    open.
+  - semver 7.8.5 → 7.8.6 in `web/` (ReDoS in range parsing, through Stryker). Development only.
+
+### Changed
+
+- **npm dependencies at their latest releases** (supersedes Dependabot #242, #243, #246–#249, #251):
+  - Root: aws-cdk-lib 2.275.0 → 2.279.0, aws-cdk 2.1148.0 → 2.1151.0, constructs 10.8.1, ESLint 10.17,
+    typescript-eslint 8.76, eslint-plugin-unicorn 79 → 81, @stylistic/eslint-plugin 5 → 6, @nx/eslint-plugin 24.1,
+    eslint-plugin-import-x 4.20, eslint-plugin-react-x 5.30, eslint-plugin-sonarjs 4.2.3, knip 6.56.2, jscpd 5.4.3,
+    Vitest 5.1.2, @types/node 22.20.8.
+  - Dashboard: Vite 8.4.4, @vitejs/plugin-react 6.3, react-chartjs-2 5 → 6 (ESM only; Vite and Vitest load it
+    as before), @testing-library/jest-dom 7 → 8 (needs Vitest 5), aws-amplify 6.22.3, @aws-amplify/ui-react
+    6.15.8, chart.js 4.6.3, docx 9.17, react-router-dom 7.18.8, Tailwind CSS 4.3.5, jsdom 31.3, knip 6.56.2.
+  - Not taken: TypeScript 7 (typescript-eslint 8.76 still needs TypeScript below 6.1) and @types/node 26 (the
+    types follow the oldest supported Node, 22).
+  - @stylistic 6 deprecates `object-curly-newline` and `object-property-newline` in favour of `list-style`. The two
+    rules still work and stay on; `list-style` would reformat about 3,300 places in 700 files, so moving to it is
+    left for its own change.
+- typescript-eslint 8.76 reports four null checks an optional chain can say more briefly (`prefer-optional-chain`):
+  `Sidebar.tsx`, `KeywordDeepDiveReport.tsx`, `BacklinkSnapshotsPanel.tsx` and `useSelfReflection.ts` now use
+  `?.`. The behaviour is the same.
+- **Python dependencies** (supersedes Dependabot #233, #239):
+  - Crawler layer: bedrock-agentcore 1.25.2 → 1.30.0, playwright 1.64.1 → 1.66.0, and the bundled boto3/botocore
+    1.43.123 → 1.45.2 and s3transfer 0.19.3 → 0.19.4. AgentCore 1.30.0 needs boto3/botocore ≥ 1.44.15. Playwright
+    1.66 no longer depends on pyee, so the layer no longer pins it. The layer build's import check asserts the new
+    SDK version.
+  - The function `requirements.txt` files keep their boto3 floors: those functions run the Lambda runtime's boto3.
+  - Dev tools: hypothesis ≥ 6.177.1, ruff 0.17.3 → 0.17.7, boto3 ≥ 1.45.2, boto3-stubs 1.45.2, and the crawler
+    pins above.
+- GitHub Actions: actions/setup-node v7.2.0 and actions/dependency-review-action v5.0.1 (supersedes Dependabot
+  #250).
+- aws-cdk-lib 2.279 writes each deploy-time value of a `Source.jsonData` file as its own placeholder, so the
+  `config.json` the API stack uploads now holds `https://<api>.execute-api.<region>.<suffix>/<stage>/api` with the
+  literal parts in the file. The deployed file is the same. `lib/api-stack.spec.ts` now reads the synthesized
+  `config.json` itself (`runtimeConfigFileOf` in `lib/api-stack-fixtures.ts`) and checks which token fills each
+  placeholder, instead of matching the old joined-string layout.
+- `THIRD_PARTY_LICENSES.md` lists the new versions.
+- The `picomatch` override floors (root and `web/`) are now `^4.0.7`. knip 6.56 needs picomatch 4.0.7, and the old
+  `^4.0.4` floor held every copy at 4.0.5. With 4.0.5, the dashboard's knip matched no spec file and reported
+  786 unused files.
+- knip 6.56 detects `ts-node` and `@eslint/js` itself, so the root `knip.json` no longer lists them in
+  `ignoreDependencies`. Its hint to drop the `bin/` entry is kept back, because `knip --production` needs that entry.
+
 ## [2.55.0] - 2026-11-20
 
 ### Added

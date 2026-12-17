@@ -181,3 +181,16 @@ export function extractApiStackSnapshot({ mainTemplate, apiTemplate }: Dashboard
     mainDistributionLogicalId: firstLogicalId(mainTemplate, 'AWS::CloudFront::Distribution', 'WebDistribution'),
   };
 }
+
+/**
+ * The `config.json` the API stack's runtime-config deployment uploads, as
+ * synthesized: read from the deployment's asset folder in the cloud assembly,
+ * with CDK's `<<marker:0xbaba:N>>` placeholders where deploy-time values go
+ * (the deployment's `SourceMarkers` maps each to its token).
+ */
+export function runtimeConfigFileOf(stacks: DashboardStacks, deployment: unknown): unknown {
+  const [objectKey] = resolvePath(deployment, ['SourceObjectKeys']) as string[];
+  const outdir = cdk.Stage.of(stacks.api)?.outdir ?? '';
+  const assetDir = path.join(outdir, `asset.${objectKey.replace(/\.zip$/u, '')}`);
+  return JSON.parse(fs.readFileSync(path.join(assetDir, 'config.json'), 'utf8'));
+}

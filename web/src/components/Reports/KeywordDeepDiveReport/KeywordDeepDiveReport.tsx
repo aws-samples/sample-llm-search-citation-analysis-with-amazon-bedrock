@@ -106,7 +106,7 @@ export function KeywordDeepDiveReport({ keywords }: Props) {
   // A keyword no engine answered yet: one notice instead of nine empty or failed sections.
   // `/brand-mentions` says so directly (no run for the keyword), even before visibility settles.
   const unanswered = data.mentionsNoData
-    || (!data.visibilityLoading && data.visibility !== null && data.visibility.keywords_with_data === 0);
+    || (!data.visibilityLoading && data.visibility?.keywords_with_data === 0);
   return (
     <ReportLayout
       title={`Keyword Deep Dive: ${selectedKeyword}`}

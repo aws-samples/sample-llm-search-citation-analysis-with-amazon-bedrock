@@ -3,7 +3,7 @@ import {
 } from 'vitest';
 import { DASHBOARD_API_PARAMETERS, RUNTIME_CONFIG_OBJECT_KEY } from './api-stack';
 import {
-  binAppSource, extractApiStackSnapshot, permissionsOfFunction, synthesizeDashboardStacks
+  binAppSource, extractApiStackSnapshot, permissionsOfFunction, runtimeConfigFileOf, synthesizeDashboardStacks
 } from './api-stack-fixtures';
 import {
   COGNITO_AUTH, allowStatementsOfRole, methodRouteLabels, resolvePath, statementActions
@@ -247,9 +247,18 @@ describe('Runtime config (config.json)', () => {
   it('writes the stage URL plus /api and the live events domains into the web bucket root', () => {
     expect(resolvePath(runtimeConfig, ['DestinationBucketName'])).toStrictEqual(snapshot.mainWebBucketName);
     expect(resolvePath(runtimeConfig, ['DestinationBucketKeyPrefix'])).toBeUndefined();
+    expect(runtimeConfigFileOf(stacks, runtimeConfig)).toStrictEqual({
+      apiUrl: 'https://<<marker:0xbaba:0>>.execute-api.<<marker:0xbaba:1>>.<<marker:0xbaba:2>>/<<marker:0xbaba:3>>/api',
+      liveEvents: { httpDomain: '<<marker:0xbaba:4>>', realtimeDomain: '<<marker:0xbaba:5>>' },
+    });
+  });
+
+  it('fills the config.json placeholders with the REST API, its prod stage and the live events SSM domains', () => {
     const markers = JSON.stringify(resolvePath(runtimeConfig, ['SourceMarkers']));
-    expect(markers).toMatch(/"\/api\\""\]\]\},"<<marker:0xbaba:1>>"/u);
-    expect(markers).toMatch(/liveeventshttpdomain.*liveeventsrealtimedomain/u);
+    expect(markers).toMatch(/"<<marker:0xbaba:0>>":\{"Ref":"DashboardApiCitationAnalysisAPI[0-9A-F]+"\}/u);
+    expect(markers).toMatch(/"<<marker:0xbaba:3>>":\{"Ref":"DashboardApiCitationAnalysisAPIDeploymentStageprod[0-9A-F]+"\}/u);
+    expect(markers).toMatch(/"<<marker:0xbaba:4>>":\{"Ref":"SsmParameterValuecitationanalysisliveeventshttpdomain\w+"\}/u);
+    expect(markers).toMatch(/"<<marker:0xbaba:5>>":\{"Ref":"SsmParameterValuecitationanalysisliveeventsrealtimedomain\w+"\}/u);
   });
 
   it('never prunes the bucket and keeps every file when the API stack is deleted', () => {
