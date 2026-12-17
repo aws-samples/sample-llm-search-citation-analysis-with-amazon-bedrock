@@ -62,7 +62,7 @@ export function BacklinkSnapshotsPanel({
         <SkeletonRegion label="Loading snapshots"><SkeletonTable rows={4} columns={1} rowClassName="h-12" /></SkeletonRegion>
       )}
       {snapshots.error !== null && <ErrorAlert message={snapshots.error} />}
-      {data !== null && data.domains.length === 0 && (
+      {data?.domains.length === 0 && (
         <p className="text-sm text-gray-600">Add your domains and competitor domains in Settings › Brand Tracking to compare them here.</p>
       )}
       {data !== null && data.domains.length > 0 && <AuthorityChart domains={data.domains} />}

@@ -129,7 +129,7 @@ function useOpenGroup(activeTab: TabType) {
     readonly open: GroupId | null;
   } | null>(null);
   const pageGroup = isGroup(activeTab) ? activeTab : null;
-  const openGroup = choice !== null && choice.forTab === activeTab ? choice.open : pageGroup;
+  const openGroup = choice?.forTab === activeTab ? choice.open : pageGroup;
   return {
     openGroup,
     setOpenGroup: (open: GroupId | null, forTab: TabType = activeTab) => setChoice({
