@@ -90,16 +90,24 @@ class TestEffectiveModel:
         assert effective_model('openai', {'model': 'gpt-5.2'}) == 'gpt-5.2'
 
     def test_falls_back_to_the_default(self):
-        assert effective_model('openai', {}) == 'gpt-5-mini'
+        assert effective_model('openai', {}) == 'gpt-6-luna'
 
     @pytest.mark.parametrize('legacy', ['sonar', 'sonar-pro', 'sonar-reasoning-pro'])
     def test_runs_perplexity_on_the_agent_api_sonar_for_a_saved_sonar_id(self, legacy):
         assert effective_model('perplexity', {'model': legacy}) == 'perplexity/sonar'
 
+    @pytest.mark.parametrize('retired', ['gpt-5', 'gpt-5-mini', 'gpt-5-nano', 'o4-mini'])
+    def test_runs_openai_on_gpt_6_luna_for_a_saved_id_openai_retired(self, retired):
+        assert effective_model('openai', {'model': retired}) == 'gpt-6-luna'
+
+    @pytest.mark.parametrize('served', ['gpt-5.4-mini', 'gpt-6.2-sol'])
+    def test_keeps_an_openai_override_openai_still_serves(self, served):
+        assert effective_model('openai', {'model': served}) == served
+
     @pytest.mark.parametrize(('provider_id', 'model'), [
-        ('openai', 'gpt-5-mini'),
+        ('openai', 'gpt-6-luna'),
         ('perplexity', 'perplexity/sonar'),
-        ('gemini', 'gemini-3.6-flash'),
+        ('gemini', 'gemini-4-hydrogen'),
         ('claude', 'claude-sonnet-5-5'),
     ])
     def test_pins_each_llm_providers_default(self, provider_id, model):
@@ -128,7 +136,7 @@ class TestReadProviderModel:
         table = MagicMock()
         table.get_item.return_value = {}
 
-        assert read_provider_model(table, 'gemini') == 'gemini-3.6-flash'
+        assert read_provider_model(table, 'gemini') == 'gemini-4-hydrogen'
 
     def test_fails_closed_when_the_row_cannot_be_read(self):
         table = MagicMock()

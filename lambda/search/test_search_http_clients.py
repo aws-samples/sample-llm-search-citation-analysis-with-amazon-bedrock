@@ -61,7 +61,7 @@ _CASES = [
         {'search_type': 'neural', 'request_id': 'req-1'},
     ), id='exa'),
     pytest.param(_Case(
-        search_clients.FirecrawlSearchClient, 'firecrawl', 'Firecrawl Search', 'post', 'https://api.firecrawl.dev/v1/search',
+        search_clients.FirecrawlSearchClient, 'firecrawl', 'Firecrawl Search', 'post', 'https://api.firecrawl.dev/v2/search',
         {'headers': {'Authorization': 'Bearer key-1', 'Content-Type': 'application/json'},
          'json': {'query': 'hotel coruña', 'limit': 10}, 'timeout': 60},
         {'data': {'web': [{**_HIT, 'description': 'Frente a la playa', 'category': 'travel'}]}, 'id': 'job-1', 'creditsUsed': 2},
@@ -166,12 +166,17 @@ class TestExaResultShapes:
 
 
 class TestFirecrawlResultShapes:
-    def test_reads_a_bare_data_list(self):
+    def test_reads_no_hits_from_a_bare_data_list_the_removed_v1_api_answered(self):
         answer = {'data': [{**_HIT, 'description': 'Frente a la playa'}]}
 
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', answer)
 
-        assert result['citations'] == ['https://hotel.es/riazor']
+        assert (result['status'], result['citations']) == ('success', [])
+
+    def test_treats_a_non_list_web_entry_as_no_hits(self):
+        result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': {'web': 'unexpected'}})
+
+        assert (result['status'], result['citations']) == ('success', [])
 
     def test_treats_data_of_another_type_as_no_hits(self):
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': 'unexpected'})

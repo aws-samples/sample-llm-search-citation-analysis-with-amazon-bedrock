@@ -28,9 +28,9 @@ from .config import Provider
 logger = logging.getLogger(__name__)
 
 DEFAULT_PROVIDER_MODELS: dict[str, str] = {
-    Provider.OPENAI: 'gpt-5-mini',
+    Provider.OPENAI: 'gpt-6-luna',
     Provider.PERPLEXITY: 'perplexity/sonar',
-    Provider.GEMINI: 'gemini-3.6-flash',
+    Provider.GEMINI: 'gemini-4-hydrogen',
     Provider.CLAUDE: 'claude-sonnet-5-5',
 }
 
@@ -43,6 +43,13 @@ LEGACY_MODEL_IDS: Mapping[str, Mapping[str, str]] = {
         'sonar': 'perplexity/sonar',
         'sonar-pro': 'perplexity/sonar',
         'sonar-reasoning-pro': 'perplexity/sonar',
+    },
+    # Retired by OpenAI by 2026-12-17 (`GET /v1/models` no longer lists them; a call answers 404 `model_not_found`).
+    Provider.OPENAI: {
+        'gpt-5': 'gpt-6-luna',
+        'gpt-5-mini': 'gpt-6-luna',
+        'gpt-5-nano': 'gpt-6-luna',
+        'o4-mini': 'gpt-6-luna',
     },
 }
 

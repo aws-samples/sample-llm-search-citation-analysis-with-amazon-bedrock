@@ -308,7 +308,7 @@ class FirecrawlSearchClient(_HttpSearchClient):
     provider_id = "firecrawl"
     log_label = "Firecrawl Search"
     snippet_key = "description"
-    search_url = "https://api.firecrawl.dev/v1/search"
+    search_url = "https://api.firecrawl.dev/v2/search"
     timeout = 60
     credential_header = ("Authorization", "Bearer {key}")
     hit_fields = _fields(category=("category", None))
@@ -321,12 +321,11 @@ class FirecrawlSearchClient(_HttpSearchClient):
         return firecrawl_params(market)
 
     def _hits(self, raw_response: dict[str, Any]) -> list[dict[str, Any]]:
-        # Data can be an array directly or have a 'web' key
-        data = raw_response.get("data", [])
+        # v2 answers `data: {web: [...]}` (v1 answered a bare list, removed on 2026-12-17)
+        data = raw_response.get("data")
         if isinstance(data, dict):
-            return data.get("web", [])
-        if isinstance(data, list):
-            return data
+            web = data.get("web")
+            return web if isinstance(web, list) else []
         return []
 
 

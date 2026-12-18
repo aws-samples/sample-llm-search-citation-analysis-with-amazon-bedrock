@@ -639,10 +639,10 @@ def _serpapi_request(api_key: str) -> dict[str, Any]:
 
 
 def _firecrawl_request(api_key: str) -> dict[str, Any]:
-    # Firecrawl's /v1/search endpoint returns 401 for bad keys on
+    # Firecrawl's /v2/search endpoint returns 401 for bad keys on
     # any request. limit=1 keeps credits usage minimal.
     return _post(
-        'https://api.firecrawl.dev/v1/search',
+        'https://api.firecrawl.dev/v2/search',
         headers=_bearer_json_headers(api_key),
         json={'query': 'ping', 'limit': 1},
     )

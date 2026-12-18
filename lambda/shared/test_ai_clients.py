@@ -456,7 +456,7 @@ class TestClientPayloads:
         assert (
             OpenAIClient('sk-test').model, PerplexityClient('pk-test').model,
             ai_clients.GeminiClient('gm-test').model, ai_clients.ClaudeClient('ck-test').model,
-        ) == ('gpt-5-mini', 'perplexity/sonar', 'gemini-3.6-flash', 'claude-sonnet-5-5')
+        ) == ('gpt-6-luna', 'perplexity/sonar', 'gemini-4-hydrogen', 'claude-sonnet-5-5')
 
     def test_openai_web_search_payload_requires_the_current_web_search_tool(self):
         payload = ai_clients.openai_web_search_payload('query text', 'gpt-5.2')

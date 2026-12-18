@@ -1434,7 +1434,7 @@ class TestResearchUsesTheConfiguredModel:
         assert client.timeout * _mod.STEP_MAX_RETRIES < 300
 
     def test_uses_the_default_when_nothing_is_configured(self):
-        assert _client_for('gemini', _config_row({'provider_id': 'gemini'})).model == 'gemini-3.6-flash'
+        assert _client_for('gemini', _config_row({'provider_id': 'gemini'})).model == 'gemini-4-hydrogen'
 
     def test_fails_the_step_instead_of_guessing_when_the_config_is_unreadable(self):
         table = MagicMock()

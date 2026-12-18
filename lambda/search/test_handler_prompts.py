@@ -80,7 +80,7 @@ class TestGetProviderModel:
 
     def test_returns_default_when_no_config(self, mock_dynamodb):
         """Falls back to default model when no config exists."""
-        assert _configured_openai_model(mock_dynamodb, {}) == 'gpt-5-mini'
+        assert _configured_openai_model(mock_dynamodb, {}) == 'gpt-6-luna'
 
     def test_returns_configured_model(self, mock_dynamodb):
         """Returns model from ProviderConfig table when set."""
@@ -88,7 +88,7 @@ class TestGetProviderModel:
 
     def test_falls_back_to_the_default_when_the_configured_model_is_blank(self, mock_dynamodb):
         """An empty ``model`` attribute means "not configured", not "use the empty string"."""
-        assert _configured_openai_model(mock_dynamodb, {'provider_id': 'openai', 'model': ''}) == 'gpt-5-mini'
+        assert _configured_openai_model(mock_dynamodb, {'provider_id': 'openai', 'model': ''}) == 'gpt-6-luna'
 
     def test_caches_result(self, mock_dynamodb):
         """Model is cached after first lookup."""
@@ -124,11 +124,11 @@ class TestGetProviderModel:
         with patch.object(handler, 'dynamodb', mock_db):
             handler._provider_model_cache.clear()
 
-            assert handler.get_provider_model('openai') == 'gpt-5-mini'
+            assert handler.get_provider_model('openai') == 'gpt-6-luna'
             handler._provider_model_cache.clear()
             assert handler.get_provider_model('perplexity') == 'perplexity/sonar'
             handler._provider_model_cache.clear()
-            assert handler.get_provider_model('gemini') == 'gemini-3.6-flash'
+            assert handler.get_provider_model('gemini') == 'gemini-4-hydrogen'
 
 
 class TestIsProviderEnabled:
@@ -227,12 +227,12 @@ class TestQueryOpenAIModel:
         assert openai_client.responses_with_web_search.call_args.kwargs['model'] == 'gpt-5.2'
         assert result['metadata']['model'] == 'gpt-5.2'
 
-    def test_default_model_is_gpt41(self):
-        """Default model parameter is gpt-5-mini."""
+    def test_default_model_is_gpt_6_luna(self):
+        """Default model parameter is gpt-6-luna (gpt-5-mini was retired by OpenAI)."""
         import inspect
 
         sig = inspect.signature(handler.query_openai)
-        assert sig.parameters['model'].default == 'gpt-5-mini'
+        assert sig.parameters['model'].default == 'gpt-6-luna'
 
 
 class TestGeminiUsesTheConfiguredModel:
