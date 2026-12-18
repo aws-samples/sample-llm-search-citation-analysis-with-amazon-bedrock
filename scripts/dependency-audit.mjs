@@ -15,7 +15,7 @@
  *   never ship to a Lambda or to the SPA bundle, so a high one should not block unrelated pull requests,
  *   but a critical one runs on every contributor's machine and in CI.
  * - Python, each Lambda layer's requirements.txt (lambda/layer, lambda/crawler-layer): pip resolves it the
- *   way the layer build would (Lambda target: x86_64 manylinux, CPython 3.12, wheels only) into exact pins,
+ *   way the layer build would (Lambda target: x86_64 manylinux, the CPython in .python-version, wheels only) into exact pins,
  *   then `pip-audit` checks those pins against the PyPI advisory database. Any known vulnerability fails:
  *   pip-audit reports no severity. lambda/requirements-dev.txt (test and lint tools, resolved for this
  *   host) is reported only.
@@ -49,10 +49,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const IGNORE_FILE = '.github/dependency-audit-ignore.json'
 export const MAX_IGNORE_DAYS = 90
 export const NPM_DIRS = ['.', 'web']
-// The layer build's own flags (lambda/*/build-layer.sh): greenlet ships only manylinux_2_28 wheels for cp312.
+// The layer build's own flags (lambda/*/build-layer.sh) for the Lambda runtime in .python-version:
+// greenlet ships only manylinux_2_24/2_28 wheels.
+export const LAMBDA_PYTHON_VERSION = readFileSync(join(ROOT, '.python-version'), 'utf8').trim()
 const LAMBDA_TARGET = [
   '--platform', 'manylinux2014_x86_64', '--platform', 'manylinux_2_28_x86_64',
-  '--python-version', '3.12', '--implementation', 'cp', '--only-binary=:all:',
+  '--python-version', LAMBDA_PYTHON_VERSION, '--implementation', 'cp', '--only-binary=:all:',
 ]
 export const PIP_TARGETS = [
   ...['lambda/layer', 'lambda/crawler-layer'].map((layer) => ({

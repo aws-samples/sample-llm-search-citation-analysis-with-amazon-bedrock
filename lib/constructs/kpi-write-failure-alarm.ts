@@ -5,6 +5,7 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as sns from 'aws-cdk-lib/aws-sns';
 import { Construct } from 'constructs';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 
 /** Where `shared/keyword_run_kpis.emit_write_failure_metric` counts a failed write (EMF). */
 export const KPI_WRITE_FAILURE_NAMESPACE = 'CitationAnalysis/KpiRollup';
@@ -48,7 +49,7 @@ export class KpiWriteFailureAlarm extends Construct {
 
     this.relay = new lambda.Function(this, 'Relay', {
       functionName: KPI_WRITE_FAILURE_RELAY_FUNCTION_NAME,
-      runtime: lambda.Runtime.PYTHON_3_12,
+      runtime: LAMBDA_PYTHON_RUNTIME,
       handler: 'index.handler',
       code: lambda.Code.fromInline(relayHandlerCode()),
       timeout: cdk.Duration.seconds(30),

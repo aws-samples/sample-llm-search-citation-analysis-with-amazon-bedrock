@@ -4,6 +4,7 @@ import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cr from 'aws-cdk-lib/custom-resources';
 import { Construct } from 'constructs';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 
 /**
  * Anthropic models on Bedrock sit behind three independent gates, and IAM is
@@ -248,7 +249,7 @@ export class BedrockModelAccess extends Construct {
 
     const agreementHandler = new lambda.Function(this, 'ModelAgreementHandler', {
       functionName: 'CitationAnalysis-BedrockModelAgreement',
-      runtime: lambda.Runtime.PYTHON_3_12,
+      runtime: LAMBDA_PYTHON_RUNTIME,
       handler: 'index.handler',
       code: lambda.Code.fromInline(agreementHandlerCode()),
       timeout: cdk.Duration.minutes(2),

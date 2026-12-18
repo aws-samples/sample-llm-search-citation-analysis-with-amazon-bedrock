@@ -160,7 +160,7 @@ class ScopedReport:
 @contextmanager
 def scoped_report(
     module: ModuleType, brand_config: Mapping[str, Any] | None = None, **fake: Any,
-) -> Generator[ScopedReport, None, None]:
+) -> Generator[ScopedReport]:
     """``module`` reading ``fake_scope_dynamodb(**fake)``, with ``get_brand_config`` answering ``brand_config``.
 
     ``brand_config=None`` leaves ``get_brand_config`` alone (for handlers that
@@ -176,7 +176,7 @@ def scoped_report(
 
 
 @contextmanager
-def visibility_report(search_rows: Mapping[str, list[dict[str, Any]]], suffix: str) -> Generator[ScopedReport, None, None]:
+def visibility_report(search_rows: Mapping[str, list[dict[str, Any]]], suffix: str) -> Generator[ScopedReport]:
     """``GET /api/visibility`` (``api/get-visibility-metrics.py``) over ``search_rows``, the brand config empty."""
     api_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'api')
     module = load_scoped_handler(api_dir, 'get-visibility-metrics.py', suffix)

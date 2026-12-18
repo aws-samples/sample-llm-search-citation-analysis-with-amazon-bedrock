@@ -7,7 +7,7 @@ import { resolvePath } from '../citation-analysis-stack-fixtures';
 import { removeScratchTree, writeScratchTree } from '../scratch-tree-fixtures';
 import { ManagedLoginBranding } from './managed-login-branding';
 import { extractBrandingHandlerCode } from './mcp-server-fixtures';
-import { findPython312 } from './python-bytecode';
+import { LAMBDA_PYTHON_SOURCES, LAMBDA_PYTHON_VERSION, findLambdaPython } from './python-bytecode';
 
 /** The construct alone in a stack, with plain-string pool and client ids. */
 export function synthesizeBranding(): Template {
@@ -91,10 +91,10 @@ export interface HandlerRun {
   outcome: string;
 }
 
-/** Runs the synthesized inline handler under CPython 3.12 (the Lambda runtime) against the fake Cognito client. */
+/** Runs the synthesized inline handler under the Lambda runtime's CPython against the fake Cognito client. */
 export function runBrandingHandler(template: Template, requestType: string, styleExists: boolean): HandlerRun {
-  const python = findPython312();
-  if (python === null) return { calls: [], outcome: 'CPython 3.12 not found (PYTHON312, python3.12, uv)' };
+  const python = findLambdaPython();
+  if (python === null) return { calls: [], outcome: `CPython ${LAMBDA_PYTHON_VERSION} not found (${LAMBDA_PYTHON_SOURCES})` };
   const dir = writeScratchTree('branding-handler-', {
     'botocore/__init__.py': '',
     'botocore/exceptions.py': FAKE_BOTOCORE_EXCEPTIONS,

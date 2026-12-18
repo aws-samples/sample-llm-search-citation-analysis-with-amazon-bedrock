@@ -6,6 +6,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+# shellcheck source=../../scripts/lambda-python-version.sh
+source ../../scripts/lambda-python-version.sh
 
 LAYER_DIR="python"
 BUILT_WITH_DOCKER=false
@@ -26,21 +28,21 @@ if command -v docker &> /dev/null && docker info &> /dev/null 2>&1; then
         -v "$(pwd)":/var/task \
         -w /var/task \
         -e PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
-        public.ecr.aws/lambda/python:3.12 \
+        "$LAMBDA_PYTHON_IMAGE" \
         pip install -r requirements.txt -t python/ --upgrade --no-cache-dir --no-compile
     echo "Docker build completed"
 else
-    echo "Docker not running - using pip with Linux/Python 3.12 wheel constraints"
-    # greenlet (a Playwright dependency) ships no manylinux2014 wheel for
-    # cp312, only manylinux_2_28; the Lambda Python 3.12 runtime (AL2023,
-    # glibc 2.34) accepts both tags.
+    echo "Docker not running - using pip with Linux/Python $LAMBDA_PYTHON_VERSION wheel constraints"
+    # greenlet (a Playwright dependency) ships no manylinux2014 wheel, only
+    # manylinux_2_24/2_28; the Lambda Python runtime (AL2023, glibc 2.34)
+    # accepts every one of these tags.
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pip3 install \
         -r requirements.txt \
         -t "$LAYER_DIR" \
         --platform manylinux2014_x86_64 \
         --platform manylinux_2_28_x86_64 \
         --only-binary=:all: \
-        --python-version 3.12 \
+        --python-version "$LAMBDA_PYTHON_VERSION" \
         --upgrade \
         --no-cache-dir \
         --no-compile
@@ -58,15 +60,15 @@ mkdir -p "$LAYER_DIR/shared"
 find ../shared -maxdepth 1 -name '*.py' ! -name 'test_*' -exec cp {} "$LAYER_DIR/shared/" \;
 touch "$LAYER_DIR/shared/__init__.py"
 
-# Ship CPython 3.12 bytecode for everything, the bundled boto3/botocore and
+# Ship the runtime's CPython bytecode for everything, the bundled boto3/botocore and
 # Playwright included: /opt is read-only on Lambda, so without it every cold
 # start recompiles each imported module. pip runs with --no-compile above so
 # only this deterministic, version-checked pass writes .pyc files.
-echo "Precompiling bytecode with CPython 3.12..."
+echo "Precompiling bytecode with CPython $LAMBDA_PYTHON_VERSION..."
 if [ "$BUILT_WITH_DOCKER" = true ]; then
-    bash ../../scripts/compile-python312.sh --docker "$LAYER_DIR" shared
+    bash ../../scripts/compile-python-bytecode.sh --docker "$LAYER_DIR" shared
 else
-    bash ../../scripts/compile-python312.sh "$LAYER_DIR" shared
+    bash ../../scripts/compile-python-bytecode.sh "$LAYER_DIR" shared
 fi
 
 # Lambda caps a function's code plus layers at 250 MB unzipped. Checked on the
@@ -85,7 +87,7 @@ if find "$LAYER_DIR" -type d -name '.local-browsers' -print -quit | grep -q .; t
     exit 1
 fi
 
-# Import inside the actual Lambda Python 3.12 image. This also proves the
+# Import inside the actual Lambda Python image. This also proves the
 # bundled AWS SDK satisfies the pinned AgentCore requirement instead of
 # accidentally relying on the older SDK under /var/runtime.
 if [ "$BUILT_WITH_DOCKER" = true ]; then
@@ -98,8 +100,8 @@ if [ "$BUILT_WITH_DOCKER" = true ]; then
         -e AWS_EC2_METADATA_DISABLED=true \
         -e AWS_ACCESS_KEY_ID=smoke \
         -e AWS_SECRET_ACCESS_KEY=smoke \
-        public.ecr.aws/lambda/python:3.12 \
-        -c "import boto3, botocore, inspect, os; from bedrock_agentcore.tools.browser_client import BrowserClient; from playwright.sync_api import sync_playwright; size = sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk('/opt/python') for name in names); assert size < 250 * 1024 * 1024, f'crawler layer is {size} bytes'; assert boto3.__version__ == '1.45.2'; assert botocore.__version__ == '1.45.2'; client = BrowserClient(region='us-west-2'); required = {'identifier', 'name', 'session_timeout_seconds'}; assert required <= set(inspect.signature(client.start).parameters); assert callable(client.generate_ws_headers); assert callable(client.stop); assert sync_playwright"
+        "$LAMBDA_PYTHON_IMAGE" \
+        -c "import boto3, botocore, inspect, os; from bedrock_agentcore.tools.browser_client import BrowserClient; from playwright.sync_api import sync_playwright; size = sum(os.path.getsize(os.path.join(root, name)) for root, _, names in os.walk('/opt/python') for name in names); assert size < 250 * 1024 * 1024, f'crawler layer is {size} bytes'; assert boto3.__version__ == '1.45.2'; assert botocore.__version__ == '1.45.2'; client = BrowserClient(region='us-west-2'); required = {'identifier', 'name', 'session_timeout_seconds'}; assert required <= set(inspect.signature(client.start).parameters); assert callable(client.generate_ws_headers); assert callable(client.stop); assert sync_playwright; import subprocess, playwright; driver = os.path.join(os.path.dirname(playwright.__file__), 'driver', 'node'); started = subprocess.run([driver, '--version'], capture_output=True, text=True); assert started.returncode == 0, 'Playwright driver does not start in the Lambda image: ' + started.stderr"
 else
     echo "Skipping Lambda-runtime import smoke test because Docker is unavailable"
 fi

@@ -3,6 +3,7 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import { Construct } from 'constructs';
 import * as path from 'node:path';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 import { lambdaHandlerFilesCode } from './python-layer';
 
 /**
@@ -51,7 +52,7 @@ export type PythonFunctionProps = Omit<lambda.FunctionProps, 'runtime' | 'logGro
 };
 
 /**
- * `<name>Function` on Python 3.12, logging to its own explicit 30-day
+ * `<name>Function` on the Lambda Python runtime (`LAMBDA_PYTHON_RUNTIME`), logging to its own explicit 30-day
  * `<name>LogGroup` at `/aws/lambda/<functionName>` instead of the
  * never-expiring group the Lambda service would create on first invocation.
  */
@@ -64,7 +65,7 @@ export function pythonFunction(
   const logGroup = monthLogGroup(scope, `${name}LogGroup`, `/aws/lambda/${props.functionName}`, logRemovalPolicy);
   return new lambda.Function(scope, `${name}Function`, {
     ...props,
-    runtime: lambda.Runtime.PYTHON_3_12,
+    runtime: LAMBDA_PYTHON_RUNTIME,
     logGroup,
   });
 }
@@ -84,8 +85,8 @@ type ApiFunctionProps = Omit<PythonFunctionProps, 'code' | 'handler' | 'layers' 
  * shared/dynamo_decimal.py) ships via the Lambda layer, which keeps each
  * package small compared to bundling all API handlers together.
  *
- * The files ship with their CPython 3.12 bytecode, compiled at bundling time
- * by a local 3.12 (Docker as fallback), so a cold start does not recompile
+ * The files ship with their CPython bytecode for the runtime's version, compiled at bundling time
+ * by a local interpreter of that version (Docker as fallback), so a cold start does not recompile
  * them. The asset hash covers only these files: editing another API handler
  * no longer redeploys (and cold-starts) every API Lambda.
  */

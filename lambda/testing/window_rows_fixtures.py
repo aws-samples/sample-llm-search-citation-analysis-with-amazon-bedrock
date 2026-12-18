@@ -185,7 +185,7 @@ def report_event(path: str, query: Mapping[str, str] | None) -> dict[str, Any]:
 @contextmanager
 def windowed_report(
     module: ModuleType, resource: MagicMock, *, brand_config: Mapping[str, Any], since: str = '2026-01-01T00:00:00.000000Z',
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """``module`` reading ``resource`` with ``brand_config`` and its history window starting at ``since``."""
     with (
         patch.object(module, 'dynamodb', resource),
@@ -198,7 +198,7 @@ def windowed_report(
 @contextmanager
 def overview_with_trends(
     overview: ModuleType, trends: ModuleType, resource: MagicMock, *, brand_config: Mapping[str, Any], recommendations: list[dict[str, Any]],
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """``/reports/overview`` with its real trend view (``trends``) over ``resource`` and stubbed ``recommendations``.
 
     The recommendations' reads belong to ``get-recommendations.py``.
@@ -217,7 +217,7 @@ WindowRead = tuple[dict[str, Any], list[dict[str, Any]]]
 
 
 @contextmanager
-def largest_window_cap() -> Generator[None, None, None]:
+def largest_window_cap() -> Generator[None]:
     """Windowed reads inside the block share ``MAX_WINDOW_ROWS``, the cap of the largest container, not the default one."""
     with patch('shared.scoped_reports.WINDOW_ROWS_CAP', MAX_WINDOW_ROWS):
         yield

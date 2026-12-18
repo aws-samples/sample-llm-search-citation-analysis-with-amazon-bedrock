@@ -66,7 +66,7 @@ def setdefault_env(defaults: Mapping[str, str]) -> None:
 
 
 @contextmanager
-def cleared_env(*names: str) -> Generator[None, None, None]:
+def cleared_env(*names: str) -> Generator[None]:
     """Unset ``names`` for the block and restore the previous values afterwards."""
     with patch.dict(os.environ):
         for name in names:

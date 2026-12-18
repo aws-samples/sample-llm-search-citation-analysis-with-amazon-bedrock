@@ -54,13 +54,13 @@ jobs:
       # npm audit reads the lockfiles and asks the registry; no `npm ci` is needed.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version-file: .node-version
 
-      # The layers are resolved for the Lambda target (CPython 3.12, x86_64 manylinux) by the script's
-      # pip flags, whatever runs pip; 3.12 keeps the dev requirements on the interpreter the gates use.
+      # The layers are resolved for the Lambda target (.python-version, x86_64 manylinux) by the script's
+      # pip flags, whatever runs pip; the same version keeps the dev requirements on the interpreter the gates use.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.12'
+          python-version-file: .python-version
 
       # pip-audit is pinned exactly and kept out of the interpreter that resolves the requirements.
       - name: Install pip-audit

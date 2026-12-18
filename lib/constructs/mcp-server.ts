@@ -10,6 +10,7 @@ import { Construct } from 'constructs';
 import { cognitoMethodOptions } from './api-auth';
 import { ManagedLoginBranding } from './managed-login-branding';
 import type { McpState } from './mcp-state';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 import { lambdaSourceCode } from './python-layer';
 
 /**
@@ -336,7 +337,7 @@ export class McpServer extends Construct {
     const serverFunction = new lambda.Function(this, 'Function', {
       functionName: FUNCTION_NAME,
       description: 'MCP server: OAuth-protected tools over the Citation Analysis API',
-      runtime: lambda.Runtime.PYTHON_3_12,
+      runtime: LAMBDA_PYTHON_RUNTIME,
       handler: 'handler.handler',
       code: lambdaSourceCode('mcp'),
       layers: [props.sharedLayer],

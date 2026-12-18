@@ -31,7 +31,7 @@ export function pycFlags(pycFile: string): number {
 /** A pyc header for `magic` and `flags` with an all-zero hash/mtime, written to a temp file. */
 export function writePycHeader(magic: number[], flags: number): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pyc-header-'));
-  const file = path.join(dir, 'module.cpython-312.pyc');
+  const file = path.join(dir, 'module.cpython-315.pyc');
   const header = Buffer.alloc(16);
   Buffer.from(magic).copy(header, 0);
   header.writeUInt32LE(flags, 4);

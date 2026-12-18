@@ -156,7 +156,7 @@ def _complete_group_run(
     *,
     rows: list[dict] | None = None,
     brand_config: dict = _HOTEL_BRAND_CONFIG,
-) -> Generator[None, None, None]:
+) -> Generator[None]:
     """One complete group whose exact-run rows are `_rows()` unless given, with notification stubbed out."""
     with (
         _complete_group_patches(worker_module, resource, settings, _rows() if rows is None else rows, brand_config),
@@ -774,7 +774,7 @@ def _two_group_event() -> dict:
 
 
 @contextmanager
-def _two_group_run(worker_module, load, **patches) -> Generator[MagicMock, None, None]:
+def _two_group_run(worker_module, load, **patches) -> Generator[MagicMock]:
     """The worker over a one-keyword and a two-keyword group, both complete; yields the snapshots table."""
     snapshots, _alerts, resource = _single_group_tables()
     with (

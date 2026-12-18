@@ -9,6 +9,66 @@ shown in the dashboard under Settings and the About modal. See
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-changelog) for the release
 process.
 
+## [2.56.0] - 2026-12-17
+
+### Fixed
+
+- **Every crawl failed with Playwright 1.65 and later** ("Connection closed while reading from the driver"). From
+  1.65, Playwright's bundled Node driver links `libatomic.so.1`, which the Lambda Python images (3.12 and 3.15,
+  Amazon Linux 2023) do not ship, so the driver exits before it connects to the AgentCore browser. 2.55.1 had moved
+  the crawler layer to Playwright 1.66.0; the first live run of this release crawled 14 pages and stored none. The
+  crawler layer and the dev requirements pin Playwright 1.64.1 again (with pyee 13.0.1, which it needs). The crawler
+  layer build's smoke test now also starts the Playwright driver in the Lambda image, so a driver that cannot start
+  there fails the build.
+
+### Changed
+
+- **Every Lambda function and layer runs Python 3.15** (`python3.15`, generally available on Lambda since
+  2026-11-20, supported until 2029-06-30; Python 3.12 is deprecated on 2028-10-31). That covers the 43 first-party
+  functions (inline custom-resource handlers included) and the shared, MCP, SEO and crawler layers.
+  - Every function and layer reads the runtime from one constant, `LAMBDA_PYTHON_RUNTIME` in
+    `lib/constructs/python-bytecode.ts`, with the CPython 3.15 bytecode magic number (3666) and tag
+    (`cpython-315`). The shell builds read `.python-version`, through the new `scripts/lambda-python-version.sh`.
+    `lib/lambda-runtimes.spec.ts` fails while the two differ, while the local CPython's magic number is not the
+    one the CDK code expects, or when any file in `lib/` names another Lambda runtime.
+  - The layers are built and checked in `public.ecr.aws/lambda/python:3.15`, and the handler bytecode is compiled
+    by CPython 3.15. `scripts/compile-python312.sh` is now `scripts/compile-python-bytecode.sh`, and its interpreter
+    override is `$LAMBDA_PYTHON` (was `$PYTHON312`).
+  - Every layer dependency has a CPython 3.15 Linux wheel, checked before the switch. The Python 3.15 runtime
+    ships boto3 1.43.127, still older than the 1.44.15 that bedrock-agentcore 1.30 needs, so the crawler layer
+    keeps bundling boto3/botocore 1.45.2. Its import smoke test runs in the 3.15 image.
+  - ruff targets `py315` and pyright `3.15`. ruff's pyupgrade drops the default type arguments of `Generator`
+    (UP043, 18 places in tests and test fixtures). Python 3.15 adds a `sentinel` builtin (PEP 661), so four test
+    locals named `sentinel` are renamed (A001).
+- **Node.js 26** (LTS since 2026-10-28) for development, CI and the functions CDK creates:
+  - `.node-version` pins 26 (fnm, nvm, Volta and `actions/setup-node` read it). Both `package.json` files declare
+    `"engines": { "node": ">=26" }`, and `@types/node` moves from 22 to 26. `@types/node` 26 no longer declares
+    `Array.prototype.at` itself, so the CDK `tsconfig.json` takes its library from `ES2024` (was `ES2021`), which
+    Node 26 implements in full.
+  - The three workflows read `.node-version` and `.python-version` (`node-version-file`, `python-version-file`)
+    instead of hard-coding 24 and 3.12.
+  - CDK picks the runtime of its own helper functions, and none of those constructs takes an option for it:
+    `nodejs24.x` for the custom-resource providers (Bedrock model agreements, Managed Login branding,
+    `AwsCustomResource`) and `python3.13` for `BucketDeployment` (web, `config.json`). The new
+    `LambdaRuntimesAspect` (`lib/constructs/lambda-runtimes-aspect.ts`, applied in `bin/`) moves them to
+    `nodejs26.x` and `python3.15`. CDK's AWS CLI layer (aws-cli 1.46.3) was checked to run on Python 3.15. Every
+    function in all six stacks now runs `python3.15` or `nodejs26.x` (`cdk synth --all`).
+    `lib/constructs/lambda-runtimes-aspect.spec.ts` checks the aspect on each kind of CDK helper and that `bin/`
+    applies it to the whole app. `lib/lambda-runtimes.spec.ts` skips its magic-number check on a machine with no
+    local CPython 3.15 (Docker only).
+- The dependency audit resolves the layers for the Python in `.python-version` (`scripts/dependency-audit.mjs`).
+- README, CONTRIBUTING, the PR template, the About › Licenses tab and the review and triage prompts name Python 3.15
+  and Node.js 26.
+
+### Upgrade notes
+
+- Install Python 3.15 and Node.js 26, then recreate the dev environment:
+  `python3.15 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt`, and
+  `npm ci && npm --prefix web ci`.
+- Rebuild both layers before `cdk synth` (`scripts/deploy.sh` does): a layer built for 3.12 fails synth as stale.
+- A deploy updates every function's runtime and layer, so each one cold-starts once. Nothing else changes: no data,
+  tables, IAM or routes.
+
 ## [2.55.1] - 2026-12-17
 
 ### Security

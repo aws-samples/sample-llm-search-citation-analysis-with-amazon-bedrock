@@ -6,6 +6,7 @@ import * as stepfunctions from 'aws-cdk-lib/aws-stepfunctions';
 import * as tasks from 'aws-cdk-lib/aws-stepfunctions-tasks';
 import { Construct } from 'constructs';
 import { bedrockTierEnv } from './bedrock-invoke';
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 import { WEB_SEARCH_GATEWAY_URL_PARAMETER, readWebSearchRegion } from './web-search';
 
 /**
@@ -353,7 +354,7 @@ export function providerSearchFunction(
 
   return new lambda.Function(scope, `${label}Function`, {
     functionName,
-    runtime: lambda.Runtime.PYTHON_3_12,
+    runtime: LAMBDA_PYTHON_RUNTIME,
     handler: 'handler.handler',
     code: props.code,
     role: props.role,

@@ -263,11 +263,11 @@ describe('Protected resource metadata route', () => {
 });
 
 describe('MCP function', () => {
-  it('runs handler.handler on Python 3.12 with 512 MB inside the API Gateway integration limit', () => {
+  it('runs handler.handler on Python 3.15 with 512 MB inside the API Gateway integration limit', () => {
     const functions = template.findResources('AWS::Lambda::Function', {
       Properties: {
         FunctionName: MCP_FUNCTION_NAME,
-        Runtime: 'python3.12',
+        Runtime: 'python3.15',
         Handler: 'handler.handler',
         MemorySize: 512,
         Timeout: 29,

@@ -1,6 +1,7 @@
 [tool.ruff]
-# Python 3.12 is the Lambda runtime target for this project.
-target-version = "py312"
+# Python 3.15 is the Lambda runtime target for this project
+# (scripts/lambda-python-version.sh, lib/constructs/python-bytecode.ts).
+target-version = "py315"
 line-length = 120
 src = ["lambda"]
 
@@ -42,7 +43,7 @@ norecursedirs = [
 #   I   — isort (import ordering)
 #   B   — flake8-bugbear (likely bugs)
 #   ARG — flake8-unused-arguments (dead parameters)
-#   UP  — pyupgrade (Python 3.12 modernizations)
+#   UP  — pyupgrade (Python 3.15 modernizations)
 #   SIM — flake8-simplify (readability)
 #   RUF — ruff-specific lints
 #   C90 — mccabe cyclomatic complexity (C901)
@@ -229,7 +230,7 @@ sort_by_size = true
 #     `datetime.utcnow`), so removals in a future runtime fail here first.
 # ---------------------------------------------------------------------------
 [tool.pyright]
-pythonVersion = "3.12"
+pythonVersion = "3.15"
 pythonPlatform = "Linux"
 typeCheckingMode = "standard"
 reportUnnecessaryIsInstance = "error"

@@ -19,11 +19,13 @@
 # prints the diff of one. For each survivor decide: add the test that kills it,
 # or delete the statement it proves inert. Never leave a survivor unexplained.
 #
-# Requires the Python 3.12 toolchain from lambda/requirements-dev.txt.
+# Requires the Lambda runtime's Python (.python-version) with the toolchain from lambda/requirements-dev.txt.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=lambda-python-version.sh
+source "$SCRIPT_DIR/lambda-python-version.sh"
 cd "$REPO_ROOT"
 
 # Respect an activated environment. Otherwise use the repository environment.
@@ -71,13 +73,13 @@ TESTS=("$@")
 
 for tool in git mutmut pytest python; do
   if ! command -v "$tool" >/dev/null 2>&1; then
-    echo "$tool not found — install the Python 3.12 toolchain: python3.12 -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt" >&2
+    echo "$tool not found — install the Python $LAMBDA_PYTHON_VERSION toolchain: python$LAMBDA_PYTHON_VERSION -m venv .venv && .venv/bin/pip install -r lambda/requirements-dev.txt" >&2
     exit 127
   fi
 done
 
-if ! python -c 'import sys; raise SystemExit(sys.version_info[:2] != (3, 12))'; then
-  printf 'Mutation testing requires Python 3.12, matching the Lambda runtime; activate a Python 3.12 environment first.\n' >&2
+if ! python -c "import sys; raise SystemExit(sys.version_info[:2] != ($LAMBDA_PYTHON_MAJOR, $LAMBDA_PYTHON_MINOR))"; then
+  printf 'Mutation testing requires Python %s, matching the Lambda runtime; activate a Python %s environment first.\n' "$LAMBDA_PYTHON_VERSION" "$LAMBDA_PYTHON_VERSION" >&2
   exit 2
 fi
 

@@ -6,9 +6,12 @@ import { CitationAnalysisEventsStack } from '../lib/events-stack';
 import { CitationAnalysisMcpStack } from '../lib/mcp-stack';
 import { CitationAnalysisSeoStack } from '../lib/seo-stack';
 import { readWebSearchRegion } from '../lib/constructs/web-search';
+import { applyLambdaRuntimes } from '../lib/constructs/lambda-runtimes-aspect';
 import { CitationAnalysisWebSearchStack } from '../lib/web-search-stack';
 
 const app = new cdk.App();
+// Node.js 26 and the project's Python for the functions CDK itself creates (custom resources, bucket deployments).
+applyLambdaRuntimes(app);
 const env = {
   account: process.env.CDK_DEFAULT_ACCOUNT,
   region: process.env.CDK_DEFAULT_REGION ?? 'us-east-1',

@@ -1,6 +1,6 @@
 {
   "name": "citation-analysis-system",
-  "version": "2.55.1",
+  "version": "2.56.0",
   "description": "Serverless citation analysis system using AWS CDK",
   "scripts": {
     "build": "tsc",
@@ -43,12 +43,15 @@
   ],
   "author": "",
   "license": "MIT-0",
+  "engines": {
+    "node": ">=26"
+  },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@nx/eslint-plugin": "^24.1.1",
     "@stylistic/eslint-plugin": "^6.1.0",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@vitest/eslint-plugin": "^1.6.28",
     "aws-cdk": "^2.1151.0",
     "eslint": "^10.17.0",

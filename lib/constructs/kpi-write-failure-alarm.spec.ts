@@ -74,8 +74,8 @@ describe('KPI write-failure relay', () => {
     expect(snapshot.relayActions).toStrictEqual(['sns:Publish']);
   });
 
-  it('runs Python 3.12 and publishes only for the ALARM state', () => {
-    expect(snapshot.relayRuntime).toBe('python3.12');
+  it('runs Python 3.15 and publishes only for the ALARM state', () => {
+    expect(snapshot.relayRuntime).toBe('python3.15');
     expect(snapshot.relayCode).toContain("if state.get('value') != 'ALARM':");
     expect(snapshot.relayCode).toContain("TopicArn=os.environ['KPI_ALERTS_TOPIC_ARN']");
   });

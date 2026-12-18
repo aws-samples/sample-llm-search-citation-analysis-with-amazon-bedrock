@@ -1,3 +1,4 @@
+import { LAMBDA_PYTHON_RUNTIME } from './python-bytecode';
 import * as cdk from 'aws-cdk-lib';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
@@ -270,7 +271,7 @@ export class ManagedLoginBranding extends Construct {
     const handlerFunction = new lambda.Function(this, 'Handler', {
       functionName: 'CitationAnalysis-McpBrandingHandler',
       description: 'Themes the MCP managed-login pages to the Citation Analysis dashboard palette',
-      runtime: lambda.Runtime.PYTHON_3_12,
+      runtime: LAMBDA_PYTHON_RUNTIME,
       handler: 'index.handler',
       code: lambda.Code.fromInline(brandingHandlerCode()),
       timeout: cdk.Duration.seconds(30),

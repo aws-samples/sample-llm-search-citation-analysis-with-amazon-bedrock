@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 # behavior of the ranges we care most about cannot shift under a Python
 # upgrade. `_is_ip_blocked` ALSO consults `ipaddress`'s own classification
 # properties, which catch considerably more than this list (verified to behave
-# identically on 3.12 — the Lambda runtime — and 3.14).
+# identically on 3.15, the Lambda runtime since 2.56.0, and on 3.12: the same
+# classification of 38 IPv4/IPv6 samples covering every range below).
 #
 # Corrections here relative to the original list (AUDIT-2026-08-19 §2.5):
 #   - `fc00::/7` replaces `fd00::/8`, which covered only half of ULA space.

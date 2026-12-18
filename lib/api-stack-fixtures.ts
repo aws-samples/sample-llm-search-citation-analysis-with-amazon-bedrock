@@ -4,6 +4,7 @@ import * as cdk from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { CitationAnalysisApiStack } from './api-stack';
 import { CitationAnalysisStack } from './citation-analysis-stack';
+import { applyLambdaRuntimes } from './constructs/lambda-runtimes-aspect';
 import {
   collectGetAttTargets,
   extractApiAuthSnapshots,
@@ -32,6 +33,7 @@ export interface DashboardStacks {
  */
 export function synthesizeDashboardStacks(id: string, context: Record<string, string> = {}): DashboardStacks {
   const app = new cdk.App({ context });
+  applyLambdaRuntimes(app);
   const main = new CitationAnalysisStack(app, `${id}Main`);
   const api = new CitationAnalysisApiStack(app, `${id}Api`);
   api.node.addDependency(main);
