@@ -154,8 +154,8 @@ class TestGetProvidersSurfacesHealth:
             'id': 'gemini',
             'name': 'Google Gemini',
             'description': 'Google Search grounding',
-            'model': 'gemini-4-hydrogen',
-            'default_model': 'gemini-4-hydrogen',
+            'model': 'gemini-3.6-flash',
+            'default_model': 'gemini-3.6-flash',
             'model_configurable': True,
             'docs_url': 'https://aistudio.google.com/apikey',
             'type': 'llm',
@@ -643,7 +643,7 @@ class TestUpdateModel:
         assert (status, body.get('field'), requests_stub.call_args_list) == (400, 'model', [])
 
     @pytest.mark.parametrize(('provider_id', 'model'), [
-        ('openai', None), ('openai', ''), ('openai', '   '), ('openai', 'gpt-6-luna'), ('openai', 'gpt-5-mini'),
+        ('openai', None), ('openai', ''), ('openai', '   '), ('openai', 'gpt-6-luna'), ('openai', 'gpt-5-nano'),
         ('perplexity', 'perplexity/sonar'), ('perplexity', 'sonar'), ('perplexity', 'sonar-pro'), ('perplexity', 'sonar-reasoning-pro'),
     ])
     def test_returns_to_the_default_by_removing_the_override(self, requests_stub, provider_id, model):

@@ -128,7 +128,7 @@ class TestGetProviderModel:
             handler._provider_model_cache.clear()
             assert handler.get_provider_model('perplexity') == 'perplexity/sonar'
             handler._provider_model_cache.clear()
-            assert handler.get_provider_model('gemini') == 'gemini-4-hydrogen'
+            assert handler.get_provider_model('gemini') == 'gemini-3.6-flash'
 
 
 class TestIsProviderEnabled:

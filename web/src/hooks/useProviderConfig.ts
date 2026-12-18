@@ -80,7 +80,7 @@ function isErrorResponse(data: unknown): data is ErrorResponse {
 const FALLBACK_PROVIDER_MODELS = [
   [PROVIDER.OPENAI, 'gpt-6-luna'],
   [PROVIDER.PERPLEXITY, 'perplexity/sonar'],
-  [PROVIDER.GEMINI, 'gemini-4-hydrogen'],
+  [PROVIDER.GEMINI, 'gemini-3.6-flash'],
   [PROVIDER.CLAUDE, 'claude-sonnet-5-5'],
 ] as const;
 

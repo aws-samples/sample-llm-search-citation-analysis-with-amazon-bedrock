@@ -47,7 +47,7 @@ describe('useProviderConfig', () => {
     ])).toStrictEqual([
       ['openai', 'gpt-6-luna', true, false, null, null],
       ['perplexity', 'perplexity/sonar', true, false, null, null],
-      ['gemini', 'gemini-4-hydrogen', true, false, null, null],
+      ['gemini', 'gemini-3.6-flash', true, false, null, null],
       ['claude', 'claude-sonnet-5-5', true, false, null, null],
     ]);
   });

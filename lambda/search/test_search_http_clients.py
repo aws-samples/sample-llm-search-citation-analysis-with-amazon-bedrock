@@ -166,19 +166,24 @@ class TestExaResultShapes:
 
 
 class TestFirecrawlResultShapes:
-    def test_reads_no_hits_from_a_bare_data_list_the_removed_v1_api_answered(self):
+    def test_reports_an_error_for_a_bare_data_list_the_removed_v1_api_answered(self):
         answer = {'data': [{**_HIT, 'description': 'Frente a la playa'}]}
 
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', answer)
 
-        assert (result['status'], result['citations']) == ('success', [])
+        assert (result['status'], result['citations']) == ('error', [])
 
-    def test_treats_a_non_list_web_entry_as_no_hits(self):
+    def test_reports_an_error_for_a_non_list_web_entry(self):
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': {'web': 'unexpected'}})
 
-        assert (result['status'], result['citations']) == ('success', [])
+        assert (result['status'], result['error']) == ('error', 'unexpected Firecrawl response: data is dict')
 
-    def test_treats_data_of_another_type_as_no_hits(self):
+    def test_reports_an_error_for_data_of_another_type(self):
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': 'unexpected'})
+
+        assert (result['status'], result['error']) == ('error', 'unexpected Firecrawl response: data is str')
+
+    def test_counts_an_empty_web_list_as_a_successful_answer_without_hits(self):
+        result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': {'web': []}})
 
         assert (result['status'], result['citations']) == ('success', [])

@@ -302,6 +302,10 @@ class SerpAPIClient(BaseSearchClient):
         }
 
 
+class FirecrawlResponseShapeError(ValueError):
+    """Firecrawl answered 200 without the `data.web` list of v2, so its hits cannot be read."""
+
+
 class FirecrawlSearchClient(_HttpSearchClient):
     """Firecrawl Search API client."""
 
@@ -321,12 +325,13 @@ class FirecrawlSearchClient(_HttpSearchClient):
         return firecrawl_params(market)
 
     def _hits(self, raw_response: dict[str, Any]) -> list[dict[str, Any]]:
-        # v2 answers `data: {web: [...]}` (v1 answered a bare list, removed on 2026-12-17)
+        # v2 answers `data: {web: [...]}`. Any other shape (v1's bare list, removed on 2026-12-17) is an error
+        # rather than an empty success, so provider health notices the next API change.
         data = raw_response.get("data")
-        if isinstance(data, dict):
-            web = data.get("web")
-            return web if isinstance(web, list) else []
-        return []
+        web = data.get("web") if isinstance(data, dict) else None
+        if not isinstance(web, list):
+            raise FirecrawlResponseShapeError(f"unexpected Firecrawl response: data is {type(data).__name__}")
+        return web
 
 
 class AgentCoreSearchClient(BaseSearchClient):

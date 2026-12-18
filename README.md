@@ -479,10 +479,10 @@ about an hour per 1,000 answers: 112 took under 7 minutes on our deployment); it
    |---|---|---|
    | OpenAI | `gpt-6-luna` | Responses API `web_search` tool, `tool_choice: required` (every answer searches) |
    | Perplexity | `perplexity/sonar` | Agent API (`POST /v1/agent`) with the `web_search` tool, asked to cite inline (`[1][2]`); the Sonar Chat Completions API it replaced was retired on 2026-09-27 |
-   | Google Gemini | `gemini-4-hydrogen` | Google Search grounding (`generateContent`) |
+   | Google Gemini | `gemini-3.6-flash` | Google Search grounding (`generateContent`) |
    | Anthropic Claude | `claude-sonnet-5-5` | `web_search_20260318` tool in direct mode (`allowed_callers: ["direct"]`, so its text cites its sources; it reads full search results, so more input tokens), no cap on searches, 4,096 output tokens |
 
-   **Change model** on each card picks another model: OpenAI, Gemini and Claude list the models your key can use, Perplexity lists the Agent API models (`perplexity/sonar`, `openai/gpt-6-luna`, ...), and you can type any id. A Perplexity model saved before 2.37.0 (`sonar`, `sonar-pro`, `sonar-reasoning-pro`) is read as `perplexity/sonar`, and an OpenAI model OpenAI has retired (`gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `o4-mini`) as `gpt-6-luna` (2.57.0). Before a model is saved it must answer a real web-search request with your key, so a model that cannot search is refused instead of failing the next run.
+   **Change model** on each card picks another model: OpenAI, Gemini and Claude list the models your key can use, Perplexity lists the Agent API models (`perplexity/sonar`, `openai/gpt-6-luna`, ...), and you can type any id. A Perplexity model saved before 2.37.0 (`sonar`, `sonar-pro`, `sonar-reasoning-pro`) is read as `perplexity/sonar`, and an OpenAI model OpenAI has shut down as the replacement OpenAI lists for it (2.57.0: `gpt-5` and `o3` as `gpt-6.2-sol`, `gpt-5-mini` as `gpt-6.1-terra`, `gpt-5-nano` as `gpt-6-luna`, `o4-mini` as `gpt-5.6-terra`); the search logs each replacement (`retired_model_replaced`). Before a model is saved it must answer a real web-search request with your key, so a model that cannot search is refused instead of failing the next run.
 
    The same page lists optional web-search providers (Brave, Tavily, Exa, SerpAPI, Firecrawl, Amazon Bedrock Web Search). They add cited links to a run but write no answer, so they do not count towards the KPIs. Amazon Bedrock Web Search needs no key: see [Web search gateway](#web-search-gateway). A SerpAPI key also enables the research agent's Google signals step.
 
@@ -603,7 +603,7 @@ For 100 keywords analysed weekly across four providers and three personas (about
 |---|---|---|---|---|---|
 | OpenAI | `gpt-6-luna` | $0.10/M | $0.50/M | $10 per 1,000 calls; search content billed as input | [OpenAI](https://developers.openai.com/api/docs/pricing) |
 | Anthropic | `claude-sonnet-5-5` | $2.00/M | $10.00/M | $10 per 1,000 searches; results billed as input | [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing) |
-| Google Gemini | `gemini-4-hydrogen` | $1.50/M | $7.50/M (thinking included) | 5,000 grounded requests a month free, then $14 per 1,000 | [Google](https://aistudio.google.com/docs/models/gemini-4-hydrogen) |
+| Google Gemini | `gemini-3.6-flash` | $0.75/M ($1.50/M from 2027-01-01) | $3.75/M ($7.50/M from 2027-01-01; thinking included) | 5,000 grounded requests a month free, then $14 per 1,000 | [Google](https://aistudio.google.com/docs/pricing) |
 | Perplexity | `perplexity/sonar` | $0.25/M | $2.50/M | $0.0025 per `web_search` call | [Perplexity](https://docs.perplexity.ai/docs/agent-api/models) |
 
 Rates checked on 2026-12-18 for the 2.57.0 defaults. Search content counts as input: one measured `gpt-6-luna`
