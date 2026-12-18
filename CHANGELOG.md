@@ -9,6 +9,46 @@ shown in the dashboard under Settings and the About modal. See
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-changelog) for the release
 process.
 
+## [2.57.0] - 2026-12-18
+
+### Fixed
+
+- **Every OpenAI answer failed** (404 `model_not_found`): OpenAI shut down `gpt-5-mini`, the default model, on
+  2026-12-11. The default is now `gpt-6-luna`, OpenAI's current cost tier (GPT-6 Luna; $0.10 / $0.50 per million
+  tokens, against $0.25 / $2.00 for gpt-5-mini). OpenAI lists `gpt-6.1-terra` ($1 / $5) as gpt-5-mini's
+  replacement; the default takes the cheaper Luna because every keyword and persona multiplies it, and an Admin
+  can choose Terra or any other model in Settings. Measured with the search Lambda's own request and parser on one
+  keyword: the answer cited 5 sources and read 35 more, in 14.7 s.
+  - An OpenAI model an Admin saved that OpenAI has shut down runs as the replacement OpenAI lists for it
+    (`LEGACY_MODEL_IDS` in `shared/provider_models.py`, from OpenAI's deprecations page): `gpt-5` and `o3` as
+    `gpt-6.2-sol`, `gpt-5-mini` as `gpt-6.1-terra`, `gpt-5-nano` as `gpt-6-luna`, `o4-mini` as `gpt-5.6-terra`
+    (dated snapshots too). Each replacement answered a live web-search query. The search logs every substitution
+    (`retired_model_replaced provider=… saved=… used=…`), and each answer row records the model that ran
+    (`metadata.model`).
+- **Every Firecrawl search failed** (410 `ENDPOINT_REMOVED`): Firecrawl shut down its v1 API on 2026-12-17 (free
+  plans on 2026-12-10). Searches and the Settings key check call `POST /v2/search`, which answers the hits in
+  `data.web`. The request body is unchanged: v2 accepts the same `query`, `limit`, `country`, `location` and `lang`
+  (checked live). Any other response shape (v1's bare `data` list, a `web` that is not a list) is now an error
+  answer instead of an empty success, so provider health counts it; an empty `data.web` stays a successful answer
+  with no hits. Such an error answer keeps the body Firecrawl sent as its raw response (stored in Bronze like any
+  answer) and names the shape it found (`data is str`, `data.web is str`). This holds for every web-search provider
+  (`_HttpSearchClient.search`): an answer that arrived but could not be read keeps its body.
+
+### Changed
+
+- Gemini stays on `gemini-3.6-flash`. Its successor, `gemini-4-hydrogen`, could not be proven live (the test
+  deployment's Gemini key has no prepaid credit, 402) and costs twice as much until 2027-01-01, so the default moves
+  only once an answer proves it. An Admin can pick it in Settings › AI providers, which proves a model with a real
+  answer before saving it.
+- Claude (`claude-sonnet-5-5`), Perplexity (`perplexity/sonar`) and the Bedrock tiers (Haiku 5.5, Sonnet 5.5,
+  Opus 5.5) were already on the newest model of their line, so they stay.
+- The first run after upgrading compares OpenAI answers from the new model with the previous run's. The Brand
+  Visibility report's run history already names the model change for each engine; KPI definitions and
+  `KPI_VERSION` are unchanged.
+- README: the default-model table, the AI provider rates (current models, with each provider's web search fee) and
+  the Bedrock rates (Claude 5.5 tiers) are current; the worked cost example says which older defaults it was
+  measured on.
+
 ## [2.56.0] - 2026-12-17
 
 ### Fixed

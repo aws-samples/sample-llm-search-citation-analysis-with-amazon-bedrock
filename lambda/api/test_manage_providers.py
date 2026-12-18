@@ -465,7 +465,7 @@ class TestGetProvidersReportsTheModel:
         openai = _provider(body, 'openai')
         assert {key: openai.get(key) for key in ('model', 'default_model', 'model_configurable', 'model_updated_at')} == {
             'model': 'gpt-5.2',
-            'default_model': 'gpt-5-mini',
+            'default_model': 'gpt-6-luna',
             'model_configurable': True,
             'model_updated_at': '2026-09-28T10:00:00Z',
         }
@@ -643,7 +643,7 @@ class TestUpdateModel:
         assert (status, body.get('field'), requests_stub.call_args_list) == (400, 'model', [])
 
     @pytest.mark.parametrize(('provider_id', 'model'), [
-        ('openai', None), ('openai', ''), ('openai', '   '), ('openai', 'gpt-5-mini'),
+        ('openai', None), ('openai', ''), ('openai', '   '), ('openai', 'gpt-6-luna'), ('openai', 'gpt-5-nano'),
         ('perplexity', 'perplexity/sonar'), ('perplexity', 'sonar'), ('perplexity', 'sonar-pro'), ('perplexity', 'sonar-reasoning-pro'),
     ])
     def test_returns_to_the_default_by_removing_the_override(self, requests_stub, provider_id, model):
@@ -687,7 +687,7 @@ class TestUpdateModel:
 
         _, body = _put_provider('openai', {'model': 'gpt-5.2'})
 
-        assert (body['model'], body['default_model']) == ('gpt-5.2', 'gpt-5-mini')
+        assert (body['model'], body['default_model']) == ('gpt-5.2', 'gpt-6-luna')
 
 
 OPENAI_LISTING = {'data': [
@@ -766,7 +766,7 @@ class TestListModels:
 
         _, body = _list_models('openai')
 
-        assert (body['id'], body['model'], body['default_model']) == ('openai', 'gpt-5.2', 'gpt-5-mini')
+        assert (body['id'], body['model'], body['default_model']) == ('openai', 'gpt-5.2', 'gpt-6-luna')
 
     def test_answers_502_with_the_providers_reason_when_listing_fails(self, requests_stub):
         _store_key()

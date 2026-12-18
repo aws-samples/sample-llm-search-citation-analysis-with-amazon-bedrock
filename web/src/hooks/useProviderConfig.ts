@@ -78,7 +78,7 @@ function isErrorResponse(data: unknown): data is ErrorResponse {
 
 /** Defaults shown when the providers API is unreachable: each answer engine with its default model, unconfigured. */
 const FALLBACK_PROVIDER_MODELS = [
-  [PROVIDER.OPENAI, 'gpt-5-mini'],
+  [PROVIDER.OPENAI, 'gpt-6-luna'],
   [PROVIDER.PERPLEXITY, 'perplexity/sonar'],
   [PROVIDER.GEMINI, 'gemini-3.6-flash'],
   [PROVIDER.CLAUDE, 'claude-sonnet-5-5'],

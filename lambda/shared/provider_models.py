@@ -28,7 +28,7 @@ from .config import Provider
 logger = logging.getLogger(__name__)
 
 DEFAULT_PROVIDER_MODELS: dict[str, str] = {
-    Provider.OPENAI: 'gpt-5-mini',
+    Provider.OPENAI: 'gpt-6-luna',
     Provider.PERPLEXITY: 'perplexity/sonar',
     Provider.GEMINI: 'gemini-3.6-flash',
     Provider.CLAUDE: 'claude-sonnet-5-5',
@@ -43,6 +43,20 @@ LEGACY_MODEL_IDS: Mapping[str, Mapping[str, str]] = {
         'sonar': 'perplexity/sonar',
         'sonar-pro': 'perplexity/sonar',
         'sonar-reasoning-pro': 'perplexity/sonar',
+    },
+    # Shut down by OpenAI on 2026-10-23 and 2026-12-11 (a call answers 404 `model_not_found`); each id is read as
+    # the replacement OpenAI lists for it (https://developers.openai.com/api/docs/deprecations).
+    Provider.OPENAI: {
+        'gpt-5': 'gpt-6.2-sol',
+        'gpt-5-2025-08-07': 'gpt-6.2-sol',
+        'gpt-5-mini': 'gpt-6.1-terra',
+        'gpt-5-mini-2025-08-07': 'gpt-6.1-terra',
+        'gpt-5-nano': 'gpt-6-luna',
+        'gpt-5-nano-2025-08-07': 'gpt-6-luna',
+        'o3': 'gpt-6.2-sol',
+        'o3-2025-04-16': 'gpt-6.2-sol',
+        'o4-mini': 'gpt-5.6-terra',
+        'o4-mini-2025-04-16': 'gpt-5.6-terra',
     },
 }
 
@@ -77,8 +91,15 @@ def is_valid_model_id(value: object, provider_id: str | None = None) -> bool:
 
 
 def current_model_id(provider_id: str, model: str) -> str:
-    """``model`` with a retired id replaced by the one it is read as (``sonar`` -> ``perplexity/sonar``)."""
-    return LEGACY_MODEL_IDS.get(provider_id, {}).get(model, model)
+    """``model`` with a retired id replaced by the one it is read as (``sonar`` -> ``perplexity/sonar``).
+
+    A replacement is logged, so a run on a different model than the one saved never goes unrecorded.
+    """
+    replacement = LEGACY_MODEL_IDS.get(provider_id, {}).get(model)
+    if replacement is None:
+        return model
+    logger.info('retired_model_replaced provider=%s saved=%s used=%s', provider_id, model, replacement)
+    return replacement
 
 
 def default_model(provider_id: str) -> str:
@@ -111,7 +132,9 @@ def read_provider_model(table: Any, provider_id: str) -> str:
 
     Fails closed: a DynamoDB error raises ``ProviderConfigUnavailableError``
     instead of falling back to the default, so a transient outage can never
-    run a different model than the administrator configured. The caller skips
+    run a different model than the administrator configured. (A saved id the
+    provider has shut down is the one exception: it runs as the replacement
+    the provider lists, logged by ``current_model_id``.) The caller skips
     the provider (analysis) or fails the step (research).
     """
     try:

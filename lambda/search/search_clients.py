@@ -74,8 +74,12 @@ class BaseSearchClient(ABC):
         without one the request is exactly what it was before markets.
         """
         start_time = time.time()
+        # The decoded answer once `_fetch` returns: kept on the error result when reading its hits fails, so the
+        # body that shows what changed upstream still reaches Bronze.
+        answer: dict[str, Any] | None = None
         try:
             raw_response = self._fetch(query, market)
+            answer = raw_response
             latency_ms = _elapsed_ms(start_time)
             citations, results = self._collect_results(self._hits(raw_response))
             return self._build_result(
@@ -95,6 +99,7 @@ class BaseSearchClient(ABC):
                 results=[],
                 status="error",
                 error=str(e),
+                raw_response=answer,
                 metadata={"latency_ms": _elapsed_ms(start_time)}
             )
 
@@ -302,13 +307,17 @@ class SerpAPIClient(BaseSearchClient):
         }
 
 
+class FirecrawlResponseShapeError(ValueError):
+    """Firecrawl answered 200 without the `data.web` list of v2, so its hits cannot be read."""
+
+
 class FirecrawlSearchClient(_HttpSearchClient):
     """Firecrawl Search API client."""
 
     provider_id = "firecrawl"
     log_label = "Firecrawl Search"
     snippet_key = "description"
-    search_url = "https://api.firecrawl.dev/v1/search"
+    search_url = "https://api.firecrawl.dev/v2/search"
     timeout = 60
     credential_header = ("Authorization", "Bearer {key}")
     hit_fields = _fields(category=("category", None))
@@ -321,13 +330,14 @@ class FirecrawlSearchClient(_HttpSearchClient):
         return firecrawl_params(market)
 
     def _hits(self, raw_response: dict[str, Any]) -> list[dict[str, Any]]:
-        # Data can be an array directly or have a 'web' key
-        data = raw_response.get("data", [])
-        if isinstance(data, dict):
-            return data.get("web", [])
-        if isinstance(data, list):
-            return data
-        return []
+        # v2 answers `data: {web: [...]}`. Any other shape (v1's bare list, removed on 2026-12-17) is an error
+        # rather than an empty success, so provider health notices the next API change.
+        data = raw_response.get("data")
+        web = data.get("web") if isinstance(data, dict) else None
+        if not isinstance(web, list):
+            found = f"data.web is {type(web).__name__}" if isinstance(data, dict) else f"data is {type(data).__name__}"
+            raise FirecrawlResponseShapeError(f"unexpected Firecrawl response: {found}")
+        return web
 
 
 class AgentCoreSearchClient(BaseSearchClient):
