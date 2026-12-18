@@ -74,8 +74,12 @@ class BaseSearchClient(ABC):
         without one the request is exactly what it was before markets.
         """
         start_time = time.time()
+        # The decoded answer once `_fetch` returns: kept on the error result when reading its hits fails, so the
+        # body that shows what changed upstream still reaches Bronze.
+        answer: dict[str, Any] | None = None
         try:
             raw_response = self._fetch(query, market)
+            answer = raw_response
             latency_ms = _elapsed_ms(start_time)
             citations, results = self._collect_results(self._hits(raw_response))
             return self._build_result(
@@ -95,6 +99,7 @@ class BaseSearchClient(ABC):
                 results=[],
                 status="error",
                 error=str(e),
+                raw_response=answer,
                 metadata={"latency_ms": _elapsed_ms(start_time)}
             )
 
@@ -330,7 +335,8 @@ class FirecrawlSearchClient(_HttpSearchClient):
         data = raw_response.get("data")
         web = data.get("web") if isinstance(data, dict) else None
         if not isinstance(web, list):
-            raise FirecrawlResponseShapeError(f"unexpected Firecrawl response: data is {type(data).__name__}")
+            found = f"data.web is {type(web).__name__}" if isinstance(data, dict) else f"data is {type(data).__name__}"
+            raise FirecrawlResponseShapeError(f"unexpected Firecrawl response: {found}")
         return web
 
 

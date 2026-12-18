@@ -176,7 +176,14 @@ class TestFirecrawlResultShapes:
     def test_reports_an_error_for_a_non_list_web_entry(self):
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': {'web': 'unexpected'}})
 
-        assert (result['status'], result['error']) == ('error', 'unexpected Firecrawl response: data is dict')
+        assert (result['status'], result['error']) == ('error', 'unexpected Firecrawl response: data.web is str')
+
+    def test_keeps_the_unreadable_answer_as_the_raw_response(self):
+        answer = {'data': {'web': 'unexpected'}, 'id': 'job-9'}
+
+        result, _send = _search(search_clients.FirecrawlSearchClient, 'post', answer)
+
+        assert result['raw_response'] == answer
 
     def test_reports_an_error_for_data_of_another_type(self):
         result, _send = _search(search_clients.FirecrawlSearchClient, 'post', {'data': 'unexpected'})

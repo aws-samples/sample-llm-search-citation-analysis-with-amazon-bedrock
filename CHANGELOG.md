@@ -30,7 +30,9 @@ process.
   `data.web`. The request body is unchanged: v2 accepts the same `query`, `limit`, `country`, `location` and `lang`
   (checked live). Any other response shape (v1's bare `data` list, a `web` that is not a list) is now an error
   answer instead of an empty success, so provider health counts it; an empty `data.web` stays a successful answer
-  with no hits.
+  with no hits. Such an error answer keeps the body Firecrawl sent as its raw response (stored in Bronze like any
+  answer) and names the shape it found (`data is str`, `data.web is str`). This holds for every web-search provider
+  (`_HttpSearchClient.search`): an answer that arrived but could not be read keeps its body.
 
 ### Changed
 
