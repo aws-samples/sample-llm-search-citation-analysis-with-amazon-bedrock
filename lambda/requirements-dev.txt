@@ -34,7 +34,7 @@ boto3-stubs[dynamodb,s3,stepfunctions,secretsmanager,ssm,scheduler,lambda,cognit
 # Crawler client libraries at the crawler layer's pins, so pyright resolves
 # them from here rather than from lambda/crawler-layer/python (whose bundled
 # untyped boto3 would otherwise shadow boto3-stubs).
-playwright==1.64.1
+playwright==1.66.0
 bedrock-agentcore==1.30.0
 
 # Mutation testing, targeted per module (scripts/mutate-python.sh). 2.x mutates
