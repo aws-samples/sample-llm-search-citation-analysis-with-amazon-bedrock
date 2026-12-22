@@ -69,6 +69,9 @@ const SEARCH_PROVIDERS: readonly SearchProvider[] = [
   // lowest request and input-token limits of the four, and web_search answers
   // are long, so this starts at half the other answer engines.
   { id: 'claude', type: 'llm', defaultConcurrency: 5 },
+  // Public preview, not benchmarked. Each answer is several search passes (reasoning, search and narration
+  // items before the answer), so it is slower than the other engines'; starts at the Claude level.
+  { id: 'meta', type: 'llm', defaultConcurrency: 5 },
   // 20 in flight: 20/20 at ~2 s.
   { id: 'brave', type: 'search', defaultConcurrency: 10 },
   // 20 in flight: 20/20 at ~3 s.
@@ -222,7 +225,7 @@ function readProviderSettings(
  *
  * Reserved concurrency comes out of the account's Lambda concurrency limit,
  * and Lambda refuses a deploy that leaves fewer than 100 unreserved. The
- * defaults reserve 65 in the main stack and 5 for Google AI Overviews in the
+ * defaults reserve 70 in the main stack and 5 for Google AI Overviews in the
  * SEO stack (plus 20 for the Content Studio workers) of the usual
  * 1,000. A new account with a low limit must lower these caps, or set them to
  * 0, and raise the limit through Service Quotas before running at scale.

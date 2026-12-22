@@ -35,7 +35,7 @@ describe('useProviderConfig', () => {
 
     expect(result.current.error).toBe('Unable to connect to provider service');
     expect(result.current.providers.map((provider) => provider.id)).toStrictEqual([
-      'openai', 'perplexity', 'gemini', 'claude',
+      'openai', 'perplexity', 'gemini', 'claude', 'meta',
     ]);
   });
 
@@ -49,6 +49,7 @@ describe('useProviderConfig', () => {
       ['perplexity', 'perplexity/sonar', true, false, null, null],
       ['gemini', 'gemini-3.6-flash', true, false, null, null],
       ['claude', 'claude-sonnet-5-5', true, false, null, null],
+      ['meta', 'muse-spark-1.3', true, false, null, null],
     ]);
   });
 

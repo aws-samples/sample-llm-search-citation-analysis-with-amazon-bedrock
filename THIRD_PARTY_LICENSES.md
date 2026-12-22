@@ -58,7 +58,7 @@ tooling that is not bundled into the dashboard or the Lambda layers is not liste
 | [beautifulsoup4](https://www.crummy.com/software/BeautifulSoup/) | ≥4.15.0 | MIT | HTML parsing |
 | [tzdata](https://github.com/python/tzdata) | ≥2026.6 | Apache-2.0 | IANA time zone database for schedule validation |
 
-OpenAI, Perplexity, Gemini and Claude (Anthropic API) and the web-search providers are called over their REST APIs with
+OpenAI, Perplexity, Gemini, Claude (Anthropic API) and Meta (Meta Model API) and the web-search providers are called over their REST APIs with
 `requests`, without vendor SDKs; internal model calls use Amazon Bedrock through boto3. The shared layer uses the boto3
 provided by the Lambda runtime.
 

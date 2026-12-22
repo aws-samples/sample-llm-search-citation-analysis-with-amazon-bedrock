@@ -23,6 +23,7 @@ sys.path.insert(0, '/opt/python')
 
 from shared.ai_clients import (
     ANTHROPIC_API_BASE,
+    META_RESPONSES_URL,
     PERPLEXITY_AGENT_URL,
     PERPLEXITY_MODELS_URL,
     anthropic_headers,
@@ -124,6 +125,13 @@ PROVIDERS = {
         'description': 'Claude Sonnet with web search tool',
         'secret_name': f'{SECRETS_PREFIX}claude-key',
         'docs_url': 'https://console.anthropic.com/settings/keys',
+        'type': PROVIDER_TYPE_LLM
+    },
+    'meta': {
+        'name': 'Meta',
+        'description': 'Muse Spark with built-in web search',
+        'secret_name': f'{SECRETS_PREFIX}meta-key',
+        'docs_url': 'https://dev.meta.ai/',
         'type': PROVIDER_TYPE_LLM
     },
     # No key of its own: it reads the DataForSEO login (`credential_from`).
@@ -608,6 +616,17 @@ def _claude_request(api_key: str) -> dict[str, Any]:
     })
 
 
+def _meta_request(api_key: str) -> dict[str, Any]:
+    # Meta documents no model listing, so the key is proven with a 16-token
+    # Responses call: 200 for a valid key (the answer may be "incomplete"),
+    # 401 `invalid_api_key` for a bad one.
+    return _post(META_RESPONSES_URL, headers=_bearer_json_headers(api_key), json={
+        'model': default_model('meta'),
+        'input': 'ping',
+        'max_output_tokens': 16,
+    })
+
+
 def _brave_request(api_key: str) -> dict[str, Any]:
     return _get(
         'https://api.search.brave.com/res/v1/web/search',
@@ -718,6 +737,7 @@ _KEY_PROBES: dict[str, _KeyProbe] = {
     'perplexity': _KeyProbe(_perplexity_request, partial(_listing_result, key='data')),
     'gemini': _KeyProbe(_gemini_request, partial(_listing_result, key='models')),
     'claude': _KeyProbe(_claude_request, _claude_result, _COMPLETION_PROBE_TIMEOUT),
+    'meta': _KeyProbe(_meta_request, _probe_result, _COMPLETION_PROBE_TIMEOUT),
     # Search providers
     'brave': _KeyProbe(_brave_request, _status_result),
     'tavily': _KeyProbe(_tavily_request, _status_result),

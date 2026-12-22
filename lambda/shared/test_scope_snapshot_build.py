@@ -19,6 +19,7 @@ from shared.scope_series import ScopeSeries
 from shared.scope_series_build import PROGRESS_KEY, SeriesBuildIncomplete, scope_families
 from shared.scope_snapshot import SERIES_PREFIX, artifact_key, series_key
 from shared.scope_snapshot_build import SnapshotSources, build_snapshots, built_scope_keys, fold_passes
+from shared.scope_source import PERSONA_ENGINES
 from shared.snapshot_store import SnapshotBuildIncomplete, group_scope, market_scope, scope_dir, scope_keywords
 from testing.deadlines import spent_deadline
 from testing.scale_data import (
@@ -46,9 +47,9 @@ from testing.snapshot_fakes import KeywordListBuilder
 
 _SPEC = ScaleSpec(keywords=12, groups=3, largest_group=8, markets=2, personas=1, runs=3, long_tail=30)
 _PERSONAS = persona_ids(_SPEC)
+#: Rows a scope may read live in these tests: 8 keywords x 1 persona x 5 engines x 2 runs = 80 is over it, 4 keywords (40) are under.
+_BUDGET = 50
 _CONFIG = PartialConfig(brand_config=BRAND_CONFIG, personas=_PERSONAS)
-#: Rows a scope may read live in these tests: 8 keywords x 1 persona x 4 engines x 2 runs = 64 is over it, 2 keywords are under.
-_BUDGET = 40
 _START = datetime(2026, 10, 5, 7, 0, tzinfo=UTC)
 
 
@@ -103,7 +104,7 @@ class TestScopes:
         sets = scope_keywords(keyword_items(_SPEC))
         with live_rows_budget(_BUDGET):
             chosen = built_scope_keys(sets, len(_PERSONAS))
-        large = sorted(key for key in sets if key.startswith('group:') and len(sets[key]) * 4 * 2 > _BUDGET)
+        large = sorted(key for key in sets if key.startswith('group:') and len(sets[key]) * PERSONA_ENGINES * 2 > _BUDGET)
         assert chosen == sorted(['all', market_scope(market_id(0)), market_scope(market_id(1)), *large])
 
     def test_a_small_group_is_left_to_the_live_path(self):

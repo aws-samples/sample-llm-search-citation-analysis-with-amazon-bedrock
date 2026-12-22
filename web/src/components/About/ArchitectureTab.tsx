@@ -19,6 +19,11 @@ const AI_PROVIDERS = [
     model: 'Claude',
     color: 'bg-gray-50 border-gray-200 text-amber-800' 
   },
+  {
+    name: 'Meta',
+    model: 'Muse Spark',
+    color: 'bg-gray-50 border-gray-200 text-gray-800' 
+  },
 ];
 
 const SEARCH_PROVIDERS = ['Brave Search', 'Tavily', 'Exa', 'SerpAPI', 'Firecrawl', 'Amazon Bedrock Web Search'];

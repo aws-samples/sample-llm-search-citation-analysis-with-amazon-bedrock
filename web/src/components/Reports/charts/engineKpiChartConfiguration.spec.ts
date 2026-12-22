@@ -44,6 +44,7 @@ describe('providerName', () => {
     ['perplexity', 'Perplexity'],
     ['gemini', 'Google Gemini'],
     ['claude', 'Anthropic Claude'],
+    ['meta', 'Meta'],
     ['mistral', 'mistral'],
     ['constructor', 'constructor'],
   ])('names the engine %s "%s"', (engine, expected) => {

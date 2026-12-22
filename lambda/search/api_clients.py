@@ -13,6 +13,7 @@ import logging
 from shared.ai_clients import (
     ClaudeClient,
     GeminiClient,
+    MetaClient,
     OpenAIClient,
     PerplexityClient,
     retry_with_backoff,
@@ -22,6 +23,7 @@ from shared.utils import normalize_url
 __all__ = [
     "ClaudeClient",
     "GeminiClient",
+    "MetaClient",
     "OpenAIClient",
     "PerplexityClient",
     "clean_url",

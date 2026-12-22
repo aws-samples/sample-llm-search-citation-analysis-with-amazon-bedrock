@@ -20,7 +20,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from shared import ai_clients
-from shared.ai_clients import ClaudeClient, ClaudeSearchError, GeminiClient, OpenAIClient, PerplexityClient
+from shared.ai_clients import ClaudeClient, ClaudeSearchError, GeminiClient, MetaClient, OpenAIClient, PerplexityClient
 from testing.provider_response_fixtures import (
     CHILE_INSTRUCTIONS,
     CHILE_USER_LOCATION,
@@ -181,11 +181,49 @@ class TestClientsSendTheMarket:
          lambda body: body['systemInstruction']['parts'][0]['text']),
         (ClaudeClient('k'), lambda client, market: client.generate_content(_QUERY, market=market),
          lambda body: body['system']),
-    ], ids=['openai', 'perplexity', 'gemini', 'claude'])
+        (MetaClient('k'), lambda client, market: client.responses_with_web_search(_QUERY, market=market),
+         lambda body: body['instructions']),
+    ], ids=['openai', 'perplexity', 'gemini', 'claude', 'meta'])
     def test_sends_the_market_instructions(self, http, client, ask, read_market):
         ask(client, build_market())
 
         assert read_market(http.post.call_args.kwargs['json']) == CHILE_INSTRUCTIONS
+
+
+class TestMetaRequest:
+    def test_asks_the_responses_api_for_web_search_with_the_results_included(self, http):
+        MetaClient('meta-test').responses_with_web_search(_QUERY)
+
+        assert http.post.call_args.args == ('https://api.meta.ai/v1/responses',)
+        assert http.post.call_args.kwargs['json'] == {
+            'model': 'muse-spark-1.3',
+            'tools': [{'type': 'web_search'}],
+            'include': ['web_search_call.results'],
+            'input': _QUERY,
+        }
+
+    def test_authenticates_with_the_key_as_a_bearer_token(self, http):
+        MetaClient('meta-test').responses_with_web_search(_QUERY)
+
+        assert http.post.call_args.kwargs['headers']['Authorization'] == 'Bearer meta-test'
+
+    def test_asks_the_model_it_is_given(self, http):
+        MetaClient('meta-test').responses_with_web_search(_QUERY, model='muse-spark-2')
+
+        assert http.post.call_args.kwargs['json']['model'] == 'muse-spark-2'
+
+    def test_keeps_the_query_and_adds_no_instructions_without_a_market(self):
+        payload = ai_clients.meta_web_search_payload(_QUERY, 'muse-spark-1.3')
+
+        assert ('instructions' in payload, payload['input']) == (False, _QUERY)
+
+    def test_does_not_retry_a_refused_key(self, http):
+        http.post.return_value = _reply(401, {'error': {'code': 'invalid_api_key', 'type': 'authentication_error'}})
+
+        with pytest.raises(ai_clients.requests.exceptions.HTTPError):
+            MetaClient('meta-bad').responses_with_web_search(_QUERY)
+
+        assert http.post.call_count == 1
 
 
 class TestTimeouts:
@@ -194,8 +232,9 @@ class TestTimeouts:
         (PerplexityClient('k'), lambda client: client.agent_response('q', max_retries=1), 60),
         (GeminiClient('k'), lambda client: client.generate_content('q', max_retries=1), 60),
         (ClaudeClient('k'), lambda client: client.generate_content('q', max_retries=1), 120),
+        (MetaClient('k'), lambda client: client.responses_with_web_search('q', max_retries=1), 120),
         (OpenAIClient('k', timeout=120), lambda client: client.responses_with_web_search('q', max_retries=1), 120),
-    ], ids=['openai', 'perplexity', 'gemini', 'claude', 'built-with-a-timeout'])
+    ], ids=['openai', 'perplexity', 'gemini', 'claude', 'meta', 'built-with-a-timeout'])
     def test_each_attempt_waits_the_clients_timeout(self, http, client, ask, timeout):
         ask(client)
 

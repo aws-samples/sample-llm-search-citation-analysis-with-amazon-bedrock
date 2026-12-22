@@ -129,7 +129,7 @@ _SCOPE_PROPERTIES: JsonObject = {
 }
 _SCOPE_RULE = 'Scope: one of group_id, keyword_ids, keyword, all.'
 
-_ENGINES = ('openai', 'perplexity', 'gemini', 'claude', 'google_ai_overview')
+_ENGINES = ('openai', 'perplexity', 'gemini', 'claude', 'meta', 'google_ai_overview')
 _KEYWORD_STATUSES = ('active', 'inactive', 'paused')
 _PRIORITIES = ('high', 'normal', 'low')
 _PERIODS = ('day', 'week', 'month')
@@ -1053,7 +1053,7 @@ OPERATIONS: tuple[Tool, ...] = (
     _tool(
         'list_providers', _SETTINGS,
         'AI engines and search providers with their enabled and configured flags and the model each one uses.',
-        ('providers', 'engines', 'models', 'openai', 'perplexity', 'gemini', 'claude', 'google ai overviews', 'brave',
+        ('providers', 'engines', 'models', 'openai', 'perplexity', 'gemini', 'claude', 'meta', 'google ai overviews', 'brave',
          'tavily', 'exa', 'serpapi', 'firecrawl', 'agentcore', 'dataforseo', 'enabled', 'configured', 'api key',
          'which engines'),
         _schema({}), _get_route('config-mgmt', '/api/providers'), ({},), shape=_provider_summary,

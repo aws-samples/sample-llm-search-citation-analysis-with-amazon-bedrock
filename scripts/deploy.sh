@@ -442,7 +442,7 @@ verify_deployment() {
             local functions=("Deduplication" "Crawler" "ParseKeywords" "GenerateSummary")
             # One search Lambda per provider since 2.28.0 (lib/constructs/provider-search.ts).
             local provider
-            for provider in openai perplexity gemini claude brave tavily exa serpapi firecrawl agentcore; do
+            for provider in openai perplexity gemini claude meta brave tavily exa serpapi firecrawl agentcore; do
                 functions+=("Search-$provider")
             done
             for func in "${functions[@]}"; do
@@ -486,7 +486,7 @@ verify_deployment() {
             # (Settings > AI Providers). A fresh deployment legitimately has
             # none, so these stay warnings.
             print_info "Checking provider API key secrets (operator-provisioned)..."
-            local secrets=("openai-key" "perplexity-key" "gemini-key" "claude-key")
+            local secrets=("openai-key" "perplexity-key" "gemini-key" "claude-key" "meta-key")
             for secret in "${secrets[@]}"; do
                 if aws secretsmanager describe-secret --secret-id "citation-analysis/$secret" --region "$region" &> /dev/null; then
                     print_success "  ✓ Secret exists: citation-analysis/$secret"
@@ -574,7 +574,7 @@ display_next_steps() {
     echo "   aws cognito-idp admin-create-user --user-pool-id <pool-id> --username user@example.com --user-attributes Name=email,Value=user@example.com --desired-delivery-mediums EMAIL"
     echo ""
     echo "3. Log in and go to Settings > AI Providers to add your API keys"
-    echo "   (OpenAI, Perplexity, Gemini, Claude)"
+    echo "   (OpenAI, Perplexity, Gemini, Claude, Meta)"
     echo ""
     echo "4. Add keywords in the Keywords section"
     echo ""

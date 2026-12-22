@@ -4,7 +4,7 @@ import {
 
 /** `GET /providers` lists five answer engines (the last, google_ai_overview, borrows the DataForSEO login), six search providers (the last, agentcore, uses IAM) and the DataForSEO credential. */
 const PROVIDER_CARD_IDS = [
-  'openai', 'perplexity', 'gemini', 'claude', 'google_ai_overview', 'brave', 'tavily', 'exa', 'serpapi', 'firecrawl', 'agentcore',
+  'openai', 'perplexity', 'gemini', 'claude', 'meta', 'google_ai_overview', 'brave', 'tavily', 'exa', 'serpapi', 'firecrawl', 'agentcore',
   'dataforseo',
 ] as const;
 

@@ -72,7 +72,7 @@ function buildSteps(
     {
       id: 'providers',
       title: 'Add AI provider API keys',
-      description: 'Connect at least one provider (OpenAI, Perplexity, Gemini, or Claude) so analysis runs can query it.',
+      description: 'Connect at least one provider (OpenAI, Perplexity, Gemini, Claude, or Meta) so analysis runs can query it.',
       actionLabel: 'Configure providers',
       complete: status.providersConfigured,
       optional: false,

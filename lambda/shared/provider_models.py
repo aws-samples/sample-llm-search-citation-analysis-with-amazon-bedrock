@@ -7,8 +7,9 @@ worker (keyword research) and the providers API (Settings > AI Providers).
 Before 2.17.0 the same ids were hardcoded in about six places and only the
 search Lambda's OpenAI call honoured an override that nothing could write.
 
-Every AI engine's model is configurable (Perplexity and Claude since 2.26.0);
-an unset or invalid override falls back to the default below.
+Every AI engine's model is configurable (Perplexity and Claude since 2.26.0)
+except Meta's: it publishes no model list to offer, so Meta always answers with
+the default below. An unset or invalid override falls back to the default.
 
 Perplexity moved from Sonar Chat Completions to the Agent API in 2.37.0 (the
 Sonar endpoint was retired on 2026-09-27). Agent API ids carry a vendor prefix
@@ -32,6 +33,7 @@ DEFAULT_PROVIDER_MODELS: dict[str, str] = {
     Provider.PERPLEXITY: 'perplexity/sonar',
     Provider.GEMINI: 'gemini-3.6-flash',
     Provider.CLAUDE: 'claude-sonnet-5-5',
+    Provider.META: 'muse-spark-1.3',
 }
 
 #: Providers whose model an administrator may change in Settings.

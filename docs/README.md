@@ -1,7 +1,7 @@
 # Documentation: Citation Analysis System (GEO / AI search visibility on AWS)
 
 Reference docs for the Citation Analysis System, an AWS sample that measures how AI engines (ChatGPT/OpenAI,
-Perplexity, Google Gemini, Claude and Google AI Overviews) mention and cite a brand, built on Amazon Bedrock and
+Perplexity, Google Gemini, Claude, Meta and Google AI Overviews) mention and cite a brand, built on Amazon Bedrock and
 AWS CDK. Start with the [project README](../README.md) for what it does, deployment and cost.
 
 ## Docs

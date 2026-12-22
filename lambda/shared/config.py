@@ -33,6 +33,7 @@ class Provider:
     PERPLEXITY = 'perplexity'
     GEMINI = 'gemini'
     CLAUDE = 'claude'
+    META = 'meta'
     # The AI Overview on a Google results page, read through DataForSEO.
     # An answer engine: its rows count as answers.
     GOOGLE_AI_OVERVIEW = 'google_ai_overview'
@@ -52,6 +53,7 @@ LLM_PROVIDERS: list[str] = [
     Provider.PERPLEXITY,
     Provider.GEMINI,
     Provider.CLAUDE,
+    Provider.META,
     Provider.GOOGLE_AI_OVERVIEW,
 ]
 
@@ -79,6 +81,7 @@ PROVIDER_DEFINITIONS: Mapping[str, ProviderDefinition] = MappingProxyType({
     Provider.PERPLEXITY: ProviderDefinition('Perplexity'),
     Provider.GEMINI: ProviderDefinition('Google Gemini'),
     Provider.CLAUDE: ProviderDefinition('Anthropic Claude'),
+    Provider.META: ProviderDefinition('Meta'),
     Provider.GOOGLE_AI_OVERVIEW: ProviderDefinition('Google AI Overviews', asks_plain_keyword=True),
     Provider.BRAVE: ProviderDefinition('Brave Search'),
     Provider.TAVILY: ProviderDefinition('Tavily'),

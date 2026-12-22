@@ -54,6 +54,9 @@ OPENAI_TIMEOUT_SECONDS = 180
 PERPLEXITY_TIMEOUT_SECONDS = 60
 GEMINI_TIMEOUT_SECONDS = 60
 CLAUDE_TIMEOUT_SECONDS = 120
+# Muse Spark searches in several passes (reasoning, search and narration items
+# before the answer), so one answer takes longer than the other engines'.
+META_TIMEOUT_SECONDS = 120
 
 
 def _with_market(
@@ -113,6 +116,8 @@ PERPLEXITY_MAX_OUTPUT_TOKENS = 4096
 #: Always in the Agent API ``instructions``: without it answers rarely mark which results they cite.
 PERPLEXITY_CITATION_INSTRUCTION = "Cite your sources inline using bracketed markers, one source per bracket, like [1][2]."
 ANTHROPIC_API_BASE = "https://api.anthropic.com/v1"
+META_API_BASE = "https://api.meta.ai/v1"
+META_RESPONSES_URL = f"{META_API_BASE}/responses"
 ANTHROPIC_VERSION = "2023-06-01"
 
 
@@ -160,6 +165,32 @@ def anthropic_headers(api_key: str) -> dict[str, str]:
         "anthropic-version": ANTHROPIC_VERSION,
         "content-type": "application/json",
     }
+
+
+#: Meta's Responses ``web_search`` tool; ``include`` returns the pages the search read.
+META_WEB_SEARCH_TOOLS = [{"type": "web_search"}]
+META_WEB_SEARCH_INCLUDE = ["web_search_call.results"]
+
+
+def meta_headers(api_key: str) -> dict[str, str]:
+    return {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
+
+
+def meta_web_search_payload(query: str, model: str, market: Market | None = None) -> dict[str, Any]:
+    """The Responses API body every Meta (Muse Spark) web-search call sends.
+
+    Meta's web search exists only on ``POST /v1/responses`` (not on Chat
+    Completions). ``include: web_search_call.results`` returns the pages the
+    search read; the answer's own citations are ``url_citation`` annotations
+    on its final message. A market adds its ``instructions`` block; Meta
+    documents no ``user_location`` for the tool, so none is sent.
+    """
+    payload: dict[str, Any] = {
+        "model": model, "tools": META_WEB_SEARCH_TOOLS, "include": META_WEB_SEARCH_INCLUDE, "input": query,
+    }
+    if market is not None:
+        payload["instructions"] = market_instructions(market)
+    return payload
 
 
 CLAUDE_WEB_SEARCH_TOOL = "web_search_20260318"
@@ -657,6 +688,25 @@ class ClaudeClient(_ProviderClient):
             )
             time.sleep(wait_time)
             attempt += 1
+
+
+class MetaClient(_ProviderClient):
+    """Lightweight Meta Model API client (Muse Spark, Responses API with web search)."""
+
+    default_model = DEFAULT_PROVIDER_MODELS['meta']
+    default_timeout = META_TIMEOUT_SECONDS
+
+    @retry_with_backoff(provider_name="META", timeout=META_TIMEOUT_SECONDS)
+    def _make_request(self, payload: dict, timeout: int = META_TIMEOUT_SECONDS) -> requests.Response:
+        """Make HTTP request to the Meta Model API."""
+        return requests.post(META_RESPONSES_URL, headers=meta_headers(self.api_key), json=payload, timeout=timeout)
+
+    def responses_with_web_search(
+        self, query: str, *, model: str | None = None, max_retries: int = 5, market: Market | None = None,
+    ) -> dict[str, Any]:
+        """Call Meta's Responses API with web search (``model`` defaults to the client's)."""
+        body = meta_web_search_payload(query, model or self.model, market)
+        return self._send_payload(body, max_retries)
 
 
 # ---------------------------------------------------------------------------

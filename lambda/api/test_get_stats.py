@@ -101,7 +101,7 @@ class TestResponse:
         status, body = _get_stats(stats_module, tables, {'provider': 'bing'})
 
         assert (status, body) == (400, {
-            'error': 'Invalid provider. Must be one of: openai, perplexity, gemini, claude, google_ai_overview, brave, '
+            'error': 'Invalid provider. Must be one of: openai, perplexity, gemini, claude, meta, google_ai_overview, brave, '
                      'tavily, exa, serpapi, firecrawl, agentcore',
             'field': 'provider',
         })

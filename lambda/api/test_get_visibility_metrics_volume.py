@@ -5,7 +5,7 @@ Before: ``brands`` listed every brand the answers named. A 100-keyword scope
 whose answers each name 50 local brands (hotels, airlines, agencies) holds
 5,000 rows of ~350 bytes (more with accented names): ~1.8 MB, growing with
 every keyword and engine, while the dashboard shows the top of the
-leaderboard (the scope here is the largest one read live, 97 keywords). Now the view lists the ``BRANDS_LIMIT`` most visible brands,
+leaderboard (the scope here is the largest one read live). Now the view lists the ``BRANDS_LIMIT`` most visible brands,
 then the first-party and tracked brands ranked below them, with
 ``brands_total`` and each row's ``position``.
 """
@@ -18,6 +18,8 @@ from unittest.mock import patch
 
 import pytest
 
+from shared.config import LLM_PROVIDERS, asks_plain_keyword
+from shared.scope_source import LATEST_RUNS, LIVE_ROWS_BUDGET, PERSONA_ENGINES, PLAIN_ENGINES
 from shared.visibility_views import BRANDS_LIMIT
 from testing.events import api_gateway_event, parse_response
 from testing.handler_fixtures import handler_fixture
@@ -30,9 +32,10 @@ _API_DIR = os.path.dirname(os.path.abspath(__file__))
 
 visibility_handler = handler_fixture(_API_DIR, 'get-visibility-metrics.py', 'get_visibility_metrics_volume_under_test', env=REPORT_TABLES_ENV)
 
-_ENGINES = ('openai', 'perplexity', 'gemini', 'claude')
-#: The largest scope read live at 10 personas x 4 engines plus Google AI Overviews (``LIVE_ROWS_BUDGET``).
-_KEYWORD_COUNT = 97
+_ENGINES = tuple(provider for provider in LLM_PROVIDERS if not asks_plain_keyword(provider))
+_PERSONAS = 10
+#: The largest scope read live at 10 personas x every persona engine plus Google AI Overviews (``LIVE_ROWS_BUDGET``).
+_KEYWORD_COUNT = LIVE_ROWS_BUDGET // ((_PERSONAS * PERSONA_ENGINES + PLAIN_ENGINES) * LATEST_RUNS)
 _KEYWORDS = [f'hoteles con encanto en la región {index:03d}' for index in range(_KEYWORD_COUNT)]
 _LOCAL_BRANDS = 50
 

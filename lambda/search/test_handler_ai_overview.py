@@ -270,10 +270,10 @@ class TestHealth:
         assert health.success.call_count == 1
 
 
-def test_lists_overviews_after_claude_in_runner_registry(search_handler):
+def test_lists_overviews_after_the_paid_answer_engines_in_runner_registry(search_handler):
     ids = [provider_id for provider_id, *_rest in search_handler.PROVIDER_RUNNERS]
 
-    assert ids[ids.index('claude') + 1] == 'google_ai_overview'
+    assert ids[ids.index('meta') + 1] == 'google_ai_overview'
 
 
 def test_trims_organic_results_to_ten_when_page_has_more(search_handler):

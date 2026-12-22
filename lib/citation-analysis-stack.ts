@@ -1275,6 +1275,7 @@ export class CitationAnalysisStack extends cdk.Stack {
     const perplexitySecret = apiKeySecret(this, 'PerplexitySecret', 'perplexity');
     const geminiSecret = apiKeySecret(this, 'GeminiSecret', 'gemini');
     const claudeSecret = apiKeySecret(this, 'ClaudeSecret', 'claude');
+    const metaSecret = apiKeySecret(this, 'MetaSecret', 'meta');
 
     // Search Provider API Key Secrets
     const braveSecret = apiKeySecret(this, 'BraveSecret', 'brave');
@@ -1440,6 +1441,7 @@ export class CitationAnalysisStack extends cdk.Stack {
     perplexitySecret.grantRead(searchLambdaRole);
     geminiSecret.grantRead(searchLambdaRole);
     claudeSecret.grantRead(searchLambdaRole);
+    metaSecret.grantRead(searchLambdaRole);
 
     // Grant Search Lambda read access to search provider secrets
     braveSecret.grantRead(searchLambdaRole);
@@ -2388,6 +2390,7 @@ export class CitationAnalysisStack extends cdk.Stack {
     exportedOutput(this, 'PerplexitySecretArn', perplexitySecret.secretArn, 'ARN of Perplexity API key secret');
     exportedOutput(this, 'GeminiSecretArn', geminiSecret.secretArn, 'ARN of Gemini API key secret');
     exportedOutput(this, 'ClaudeSecretArn', claudeSecret.secretArn, 'ARN of Claude API key secret');
+    exportedOutput(this, 'MetaSecretArn', metaSecret.secretArn, 'ARN of Meta API key secret');
 
     // Export IAM role ARNs
     exportedOutput(this, 'SearchLambdaRoleArn', searchLambdaRole.roleArn, 'ARN of Search Lambda IAM role');
@@ -2732,6 +2735,8 @@ export class CitationAnalysisStack extends cdk.Stack {
     geminiSecret.grantWrite(configMgmtFunction);
     claudeSecret.grantRead(configMgmtFunction);
     claudeSecret.grantWrite(configMgmtFunction);
+    metaSecret.grantRead(configMgmtFunction);
+    metaSecret.grantWrite(configMgmtFunction);
     allow(
       configMgmtFunction,
       ['secretsmanager:CreateSecret', 'secretsmanager:PutSecretValue', 'secretsmanager:GetSecretValue'],

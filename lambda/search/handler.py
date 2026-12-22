@@ -26,6 +26,7 @@ from provider_result import ProviderResult, provider_error_result
 from api_clients import (
     ClaudeClient,
     GeminiClient,
+    MetaClient,
     OpenAIClient,
     PerplexityClient,
     clean_url,
@@ -46,6 +47,7 @@ from shared.ai_clients import (
     CLAUDE_TIMEOUT_SECONDS,
     DEFAULT_MAX_RETRIES,
     GEMINI_TIMEOUT_SECONDS,
+    META_TIMEOUT_SECONDS,
     OPENAI_TIMEOUT_SECONDS,
     PERPLEXITY_TIMEOUT_SECONDS,
     perplexity_agent_text,
@@ -243,7 +245,7 @@ CLAUDE_CITATION_SYSTEM_PROMPT = (
 )
 
 # Attempts (timeouts and 5xx) for the engines with long per-attempt timeouts
-# (OpenAI 180 s, Claude 120 s). The default five would let one stalled answer
+# (OpenAI 180 s, Claude and Meta 120 s). The default five would let one stalled answer
 # outlast the provider Lambda's 900 s; three keep a persona under ~9 minutes
 # in the worst case, and a 429 still gets its extra throttle attempts.
 SLOW_ENGINE_MAX_ATTEMPTS = 3
@@ -582,6 +584,59 @@ def query_claude(
     )
 
 
+def _meta_final_message(raw_response: dict[str, Any]) -> dict[str, Any] | None:
+    """The last ``message`` item of a Muse Spark answer: its real answer (earlier ones narrate the search)."""
+    messages = [
+        item for item in raw_response.get('output') or []
+        if isinstance(item, dict) and item.get('type') == 'message'
+    ]
+    return messages[-1] if messages else None
+
+
+def _meta_search_result_urls(raw_response: dict[str, Any]) -> list[str]:
+    """The cleaned URLs of every ``web_search_call`` item's ``results`` (pages Meta read; not every call lists any)."""
+    return [
+        clean_url(result['url'])
+        for item in raw_response.get('output') or []
+        if isinstance(item, dict) and item.get('type') == 'web_search_call'
+        for result in item.get('results') or []
+        if isinstance(result, dict) and result.get('url')
+    ]
+
+
+def _parse_meta_response(raw_response: dict[str, Any]) -> ParsedAnswer:
+    """The final message's text; ``url_citation`` annotations are cited, the web-search results only retrieved.
+
+    A Muse Spark response interleaves reasoning, web-search and short narration messages ("I'll search for...")
+    before the answer, so the text is the last message alone. When no annotation cites anything, the URLs written
+    in the text are the citations.
+    """
+    final = _meta_final_message(raw_response)
+    text = _openai_message_content(final)[0] if final else raw_response.get('output_text') or ''
+    cited = [
+        url
+        for item in raw_response.get('output') or []
+        if isinstance(item, dict) and item.get('type') == 'message'
+        for url in _openai_message_content(item)[1]
+    ]
+    return _parsed_answer(
+        text, cited or extract_citations_from_response(text), _meta_search_result_urls(raw_response),
+    )
+
+
+def query_meta(
+    keyword: str, api_key: str, model: str = DEFAULT_PROVIDER_MODELS[Provider.META], query_template: str | None = None,
+    market: Market | None = None,
+) -> ProviderResult:
+    """Query Meta's Muse Spark with built-in web search via the Responses API."""
+    def request(query: str) -> dict[str, Any]:
+        return MetaClient(api_key, model=model).responses_with_web_search(
+            query=query, market=market, max_retries=SLOW_ENGINE_MAX_ATTEMPTS,
+        )
+
+    return _query_llm(Provider.META, keyword, query_template, request, _parse_meta_response, model=model)
+
+
 #: The prompt of an unpersonalised query: the run's only prompt when it has no personas, and the one every
 #: provider that ``asks_plain_keyword`` (``shared.config.ProviderDefinition``) is asked under, once per keyword
 #: and run, even when the run has personas.
@@ -627,6 +682,12 @@ def _run_claude_provider(keyword: str, api_key: str, query_template: str | None,
     return query_claude(keyword, api_key, model=model, query_template=query_template, market=market)
 
 
+def _run_meta_provider(keyword: str, api_key: str, query_template: str | None, market: Market | None) -> dict[str, Any]:
+    """Meta answers with the model of its definition (``DEFAULT_PROVIDER_MODELS``; Settings does not change it)."""
+    model = get_provider_model(Provider.META)
+    return query_meta(keyword, api_key, model=model, query_template=query_template, market=market)
+
+
 ProviderRunner = Callable[[str, str, str | None, Market | None], ProviderResult]
 """``(keyword, api_key, query_template, market) -> result``."""
 
@@ -647,6 +708,7 @@ PROVIDER_RUNNERS: list[tuple[str, str | None, str, ProviderRunner]] = [
     (Provider.PERPLEXITY, 'perplexity-key', 'Perplexity', _run_perplexity_provider),
     (Provider.GEMINI, 'gemini-key', 'Gemini', _run_gemini_provider),
     (Provider.CLAUDE, 'claude-key', 'Claude', _run_claude_provider),
+    (Provider.META, 'meta-key', 'Meta', _run_meta_provider),
     # The DataForSEO login (`login:password`) shared with the SEO stack.
     (Provider.GOOGLE_AI_OVERVIEW, 'dataforseo-key', 'Google AI Overviews', _run_google_ai_overview_provider),
     (Provider.BRAVE, 'brave-key', 'Brave Search', _search_provider_runner(BraveSearchClient)),
@@ -677,6 +739,7 @@ GEMINI_REDIRECT_RESERVE_SECONDS = 100.0
 PROVIDER_CALL_WORST_CASE_SECONDS: dict[str, float] = {
     Provider.OPENAI: SLOW_ENGINE_MAX_ATTEMPTS * OPENAI_TIMEOUT_SECONDS + RETRY_BACKOFF_SECONDS,
     Provider.CLAUDE: SLOW_ENGINE_MAX_ATTEMPTS * CLAUDE_TIMEOUT_SECONDS + RETRY_BACKOFF_SECONDS,
+    Provider.META: SLOW_ENGINE_MAX_ATTEMPTS * META_TIMEOUT_SECONDS + RETRY_BACKOFF_SECONDS,
     Provider.PERPLEXITY: DEFAULT_MAX_RETRIES * PERPLEXITY_TIMEOUT_SECONDS + RETRY_BACKOFF_SECONDS,
     Provider.GEMINI: DEFAULT_MAX_RETRIES * GEMINI_TIMEOUT_SECONDS + RETRY_BACKOFF_SECONDS + GEMINI_REDIRECT_RESERVE_SECONDS,
     # The submit's attempts, then the Search Archive polled until its own deadline.

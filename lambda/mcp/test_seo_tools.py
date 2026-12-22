@@ -80,7 +80,7 @@ def test_reads_seo_geo_comparison_through_seo_router_when_group_given():
 def test_accepts_google_ai_overviews_as_engine_filter():
     engines = find_operation('get_dashboard_stats').input_schema['properties']['provider']['enum']
 
-    assert engines == ['openai', 'perplexity', 'gemini', 'claude', 'google_ai_overview']
+    assert engines == ['openai', 'perplexity', 'gemini', 'claude', 'meta', 'google_ai_overview']
 
 
 class TestReadRoutes:

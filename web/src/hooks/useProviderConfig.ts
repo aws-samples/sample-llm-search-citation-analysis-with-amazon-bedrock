@@ -82,6 +82,7 @@ const FALLBACK_PROVIDER_MODELS = [
   [PROVIDER.PERPLEXITY, 'perplexity/sonar'],
   [PROVIDER.GEMINI, 'gemini-3.6-flash'],
   [PROVIDER.CLAUDE, 'claude-sonnet-5-5'],
+  [PROVIDER.META, 'muse-spark-1.3'],
 ] as const;
 
 function createDefaultProviders(): ProviderConfig[] {
