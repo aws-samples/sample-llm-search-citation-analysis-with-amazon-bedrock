@@ -4,7 +4,7 @@ import type { QueryPrompt } from '../../types';
 
 /** What each keyword of a run is sent to, as Settings has it now. */
 export interface RunTargets {
-  /** Answer engines that take the persona prompts (OpenAI, Perplexity, Gemini, Claude). */
+  /** Answer engines that take the persona prompts (OpenAI, Perplexity, Gemini, Claude, Meta). */
   readonly chatEngines: readonly string[];
   /** Google AI Overviews is on: it is asked the plain keyword once, whatever the personas. */
   readonly aiOverviews: boolean;

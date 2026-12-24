@@ -2,12 +2,12 @@ import {
   describe, expect, it
 } from 'vitest';
 import {
-  credentialProviderName, PROVIDER, PROVIDER_DESCRIPTIONS, providerColor, providerName
+  credentialProviderName, PROVIDER, PROVIDER_DESCRIPTIONS, PROVIDER_DOCS_URLS, providerColor, providerName
 } from './providers';
 
 describe('provider constants', () => {
   it('lists Google AI Overviews among the AI engines', () => {
-    expect(Object.values(PROVIDER)).toStrictEqual(['openai', 'perplexity', 'gemini', 'claude', 'google_ai_overview']);
+    expect(Object.values(PROVIDER)).toStrictEqual(['openai', 'perplexity', 'gemini', 'claude', 'meta', 'google_ai_overview']);
   });
 
   it('names the Google AI Overviews engine', () => {
@@ -22,6 +22,14 @@ describe('provider constants', () => {
     const colours = Object.values(PROVIDER).map((provider) => providerColor(provider)?.rgb);
 
     expect(new Set(colours).size).toBe(colours.length);
+  });
+
+  it('names Meta and describes its engine', () => {
+    expect([providerName('meta'), PROVIDER_DESCRIPTIONS.meta]).toStrictEqual(['Meta', 'Muse Spark with built-in web search']);
+  });
+
+  it('links Meta to its key page', () => {
+    expect(PROVIDER_DOCS_URLS.meta).toBe('https://dev.meta.ai/');
   });
 
   it('names the DataForSEO credential', () => {

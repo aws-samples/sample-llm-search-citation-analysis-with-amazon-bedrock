@@ -192,8 +192,8 @@ describe('Main workflow and the Google AI Overviews engine (always deployed toge
     expect(snapshot.mainResourceCount).toBeLessThanOrEqual(500);
   });
 
-  it('always has the Search-google_ai_overview branch, after the ten providers the main stack owns', () => {
-    expect(snapshot.mainBranchStarts).toHaveLength(11);
+  it('always has the Search-google_ai_overview branch, after the eleven providers the main stack owns', () => {
+    expect(snapshot.mainBranchStarts).toHaveLength(12);
     expect(snapshot.mainBranchStarts.at(-1)).toBe('Search-google_ai_overview');
   });
 
@@ -220,7 +220,7 @@ describe('Main workflow and the Google AI Overviews engine (always deployed toge
     const lastRetriers = others.map(([, task]) => resolvePath(task, ['Retry', '3', 'ErrorEquals']));
     const catches = others.map(([providerId, task]) => [providerId, resolvePath(task, ['Catch'])]);
 
-    expect(others).toHaveLength(10);
+    expect(others).toHaveLength(11);
     expect(new Set(lastRetriers.map((errors) => JSON.stringify(errors))))
       .toStrictEqual(new Set([JSON.stringify(['States.TaskFailed', 'States.Timeout'])]));
     expect(catches).toStrictEqual(others.map(([providerId]) => [

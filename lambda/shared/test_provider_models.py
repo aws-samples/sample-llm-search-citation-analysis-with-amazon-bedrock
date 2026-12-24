@@ -118,6 +118,7 @@ class TestEffectiveModel:
         ('perplexity', 'perplexity/sonar'),
         ('gemini', 'gemini-3.6-flash'),
         ('claude', 'claude-sonnet-5-5'),
+        ('meta', 'muse-spark-1.3'),
     ])
     def test_pins_each_llm_providers_default(self, provider_id, model):
         """Changing a default silently changes every run's model; it must be a deliberate edit here."""
@@ -128,8 +129,11 @@ class TestEffectiveModel:
 
 
 class TestProviderSets:
-    def test_every_ai_engine_model_is_configurable(self):
+    def test_lets_settings_change_every_ai_engine_model_but_metas(self):
         assert CONFIGURABLE_MODEL_PROVIDERS == frozenset({'openai', 'perplexity', 'gemini', 'claude'})
+
+    def test_reads_a_saved_meta_model_as_the_default(self):
+        assert effective_model('meta', {'model': 'muse-spark-9'}) == 'muse-spark-1.3'
 
 
 class TestReadProviderModel:

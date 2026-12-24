@@ -9,6 +9,37 @@ shown in the dashboard under Settings and the About modal. See
 [CONTRIBUTING.md](CONTRIBUTING.md#versioning-and-changelog) for the release
 process.
 
+## [2.58.0] - 2026-12-22
+
+### Added
+
+- **Meta (Muse Spark) is an answer engine.** Settings > AI providers has a Meta card, and an analysis run asks
+  `muse-spark-1.3` every keyword and persona next to OpenAI, Perplexity, Gemini and Claude. It is on by default
+  like those four and is skipped on a run until a key is saved under `citation-analysis/meta-key` (get one at
+  [dev.meta.ai](https://dev.meta.ai/); Muse Spark is in public preview, US developers only).
+  - The call is `POST https://api.meta.ai/v1/responses` with the `web_search` tool and
+    `include: ["web_search_call.results"]`; Meta's web search exists on the Responses API only. A response
+    interleaves reasoning, search and message items. The answer text is the **last** message (the earlier ones
+    narrate the search); the sources it cites are the `url_citation` annotations (the URLs in the text when it has
+    none), and the pages the search read without a citation are stored as `retrieved_urls`, never counted
+    (the 2.43.0 rule). An answer takes several search passes, so one attempt waits up to 120 s and the run budgets
+    three attempts like OpenAI and Claude.
+  - Saving a key runs one 16-token `POST /v1/responses` call (200 proves the key, 401 `invalid_api_key` refutes
+    it): Meta documents no model list. For the same reason the model is fixed at `muse-spark-1.3` and Settings
+    offers no **Change model** for Meta.
+  - `CitationAnalysis-Search-meta` gets a default reserved concurrency of 5 (`-c providerConcurrency`; the main
+    stack now reserves 70). Its function reads `citation-analysis/meta-key`, and the stack exports `MetaSecretArn`.
+    `scripts/deploy.sh` checks the function and the secret, and `scripts/quick-error-check.sh` lists Meta.
+  - The dashboard lists Meta among the engines (name, description, key page, a pink chart colour, the
+    unreachable-API fallback card). The engine order everywhere is OpenAI, Perplexity, Gemini, Claude, Meta,
+    Google AI Overviews.
+  - Meta's rates are not in the README cost tables: they are not published for the preview.
+
+### Changed
+
+- The live-read budget of a scope (`PERSONA_ENGINES` in `shared/scope_source.py`) counts five persona engines
+  instead of four, so a scope reads about a fifth fewer keywords live before a snapshot is built for it.
+
 ## [2.57.0] - 2026-12-18
 
 ### Fixed

@@ -9,6 +9,7 @@ export const PROVIDER = {
   PERPLEXITY: 'perplexity',
   GEMINI: 'gemini',
   CLAUDE: 'claude',
+  META: 'meta',
   GOOGLE_AI_OVERVIEW: 'google_ai_overview',
 } as const;
 
@@ -21,6 +22,7 @@ export const PROVIDER_NAMES: Record<ProviderId, string> = {
   [PROVIDER.PERPLEXITY]: 'Perplexity',
   [PROVIDER.GEMINI]: 'Google Gemini',
   [PROVIDER.CLAUDE]: 'Anthropic Claude',
+  [PROVIDER.META]: 'Meta',
   [PROVIDER.GOOGLE_AI_OVERVIEW]: 'Google AI Overviews',
 };
 
@@ -30,6 +32,7 @@ export const PROVIDER_DESCRIPTIONS: Record<ProviderId, string> = {
   [PROVIDER.PERPLEXITY]: 'Sonar model with real-time web search',
   [PROVIDER.GEMINI]: 'Google Search grounding',
   [PROVIDER.CLAUDE]: 'Claude Sonnet with web search tool',
+  [PROVIDER.META]: 'Muse Spark with built-in web search',
   [PROVIDER.GOOGLE_AI_OVERVIEW]: 'The AI Overview on a Google results page (via DataForSEO)',
 };
 
@@ -39,6 +42,7 @@ export const PROVIDER_DOCS_URLS: Record<ProviderId, string> = {
   [PROVIDER.PERPLEXITY]: 'https://www.perplexity.ai/settings/api',
   [PROVIDER.GEMINI]: 'https://aistudio.google.com/apikey',
   [PROVIDER.CLAUDE]: 'https://console.anthropic.com/settings/keys',
+  [PROVIDER.META]: 'https://dev.meta.ai/',
   [PROVIDER.GOOGLE_AI_OVERVIEW]: 'https://app.dataforseo.com/api-access',
 };
 
@@ -85,6 +89,11 @@ const PROVIDER_COLORS: Record<ProviderId, ProviderColor> = {
   },
   [PROVIDER.CLAUDE]: {
     rgb: '168, 85, 247',
+    badge: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
+  },
+  // pink-500: a hue no other engine, brand or sentiment series uses.
+  [PROVIDER.META]: {
+    rgb: '236, 72, 153',
     badge: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
   },
   // cyan-500: a hue no other engine, brand or sentiment series uses.

@@ -7,7 +7,14 @@ from typing import Any, cast
 
 import pytest
 
-from shared.config import LLM_PROVIDERS, PROVIDER_DEFINITIONS, PROVIDERS, Provider, asks_plain_keyword
+from shared.config import (
+    LLM_PROVIDERS,
+    PROVIDER_DEFINITIONS,
+    PROVIDERS,
+    Provider,
+    asks_plain_keyword,
+    enabled_without_config,
+)
 
 
 def test_defines_every_provider_once() -> None:
@@ -20,6 +27,14 @@ def test_asks_only_google_ai_overviews_the_plain_keyword() -> None:
 
 def test_counts_the_plain_keyword_engine_among_the_answer_engines() -> None:
     assert Provider.GOOGLE_AI_OVERVIEW in LLM_PROVIDERS
+
+
+def test_runs_meta_without_a_config_row() -> None:
+    assert enabled_without_config(Provider.META) is True
+
+
+def test_counts_meta_among_the_answer_engines_that_take_persona_prompts() -> None:
+    assert (Provider.META in LLM_PROVIDERS, asks_plain_keyword(Provider.META)) == (True, False)
 
 
 @pytest.mark.parametrize('provider_id', ['dataforseo', 'unknown', ''])

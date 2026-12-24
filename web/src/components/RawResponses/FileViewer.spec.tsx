@@ -90,6 +90,7 @@ describe('FileViewer', () => {
       ['perplexity', 'Perplexity', 'bg-gray-100'],
       ['gemini', 'Google Gemini', 'bg-gray-100'],
       ['claude', 'Anthropic Claude', 'bg-gray-100'],
+      ['meta', 'Meta', 'bg-gray-100'],
       ['mistral', 'mistral', 'bg-gray-100'],
     ])('names the %s provider badge %s and gives it the neutral %s chip, as across the dashboard', (provider, name, tint) => {
       renderFileViewer({ content: buildDocumentContent(provider) });

@@ -479,6 +479,34 @@ class TestGetProvidersReportsTheModel:
             'claude-opus-4-7', True,
         )
 
+    def test_lists_meta_as_an_answer_engine_with_a_fixed_model(self):
+        _, body = _get_providers()
+
+        meta = _provider(body, 'meta')
+        assert {key: meta.get(key) for key in ('name', 'description', 'docs_url', 'type', 'model', 'model_configurable')} == {
+            'name': 'Meta',
+            'description': 'Muse Spark with built-in web search',
+            'docs_url': 'https://dev.meta.ai/',
+            'type': 'llm',
+            'model': 'muse-spark-1.3',
+            'model_configurable': False,
+        }
+
+    def test_reads_a_meta_key_from_the_meta_secret(self):
+        assert _module.PROVIDERS['meta']['secret_name'].endswith('meta-key')
+
+    def test_enables_meta_with_its_key_probe(self, requests_stub):
+        _store_key('meta-stored-key-1234')
+
+        status, _ = _put_provider('meta', {'enabled': True})
+
+        assert (status, requests_stub.call_args.kwargs['url']) == (200, 'https://api.meta.ai/v1/responses')
+
+    def test_refuses_to_change_the_meta_model(self):
+        status, body = _put_provider('meta', {'model': 'muse-spark-9'})
+
+        assert (status, body['field']) == (400, 'model')
+
     def test_reports_perplexity_as_configurable_with_its_default(self):
         _, body = _get_providers()
 
@@ -925,19 +953,24 @@ class TestKeyProbeRequestsAndVerdicts:
             'headers': {'x-api-key': 'pk-1234', 'anthropic-version': '2023-06-01', 'content-type': 'application/json'},
             'json': {'model': 'claude-haiku-4-5', 'max_tokens': 1, 'messages': [{'role': 'user', 'content': 'ping'}]},
         }),
+        ('meta', {
+            'url': 'https://api.meta.ai/v1/responses',
+            'headers': {'Authorization': 'Bearer pk-1234', 'Content-Type': 'application/json'},
+            'json': {'model': 'muse-spark-1.3', 'input': 'ping', 'max_output_tokens': 16},
+        }),
     ])
     def test_sends_the_cheapest_one_token_completion(self, requests_stub, provider_id, request_kwargs):
         _module.validate_api_key(provider_id, 'pk-1234')
 
         assert requests_stub.call_args.kwargs == {'timeout': 10, 'method': 'post', **request_kwargs}
 
-    @pytest.mark.parametrize('provider_id', ['perplexity', 'claude', 'firecrawl'])
+    @pytest.mark.parametrize('provider_id', ['perplexity', 'claude', 'meta', 'firecrawl'])
     def test_names_a_refused_key_invalid(self, requests_stub, provider_id):
         requests_stub.return_value = _reply(401)
 
         assert _module.validate_api_key(provider_id, 'pk-1234') == {'valid': False, 'error': 'Invalid API key'}
 
-    @pytest.mark.parametrize('provider_id', ['claude', 'firecrawl'])
+    @pytest.mark.parametrize('provider_id', ['claude', 'meta', 'firecrawl'])
     def test_reports_the_status_of_an_unexpected_reply(self, requests_stub, provider_id):
         requests_stub.return_value = _reply(500, {'error': {'message': 'overloaded'}})
 

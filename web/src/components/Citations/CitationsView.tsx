@@ -207,7 +207,7 @@ export const CitationsView = ({
         <div className="bg-white rounded-lg border border-gray-200 p-4 sm:p-6">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Citations</h2>
           <p className="text-sm text-gray-500 mt-2 leading-relaxed">
-            Every URL that ChatGPT, Perplexity, Gemini, Claude and the other engines cited in their answers for your
+            Every URL that ChatGPT, Perplexity, Gemini, Claude, Meta and the other engines cited in their answers for your
             keywords. Pages cited for many keywords are the sources most worth getting your brand onto.
           </p>
           <p className="mt-2 text-xs sm:text-sm text-gray-500">

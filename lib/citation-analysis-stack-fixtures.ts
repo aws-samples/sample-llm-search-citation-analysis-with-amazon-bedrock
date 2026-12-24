@@ -1456,7 +1456,7 @@ export function extractWorkflowScaleSnapshot(template: Template): WorkflowScaleS
 
 /** The providers that get their own `CitationAnalysis-Search-<id>` function (2.28.0). */
 export const SEARCH_PROVIDER_IDS = [
-  'openai', 'perplexity', 'gemini', 'claude', 'brave', 'tavily', 'exa', 'serpapi', 'firecrawl', 'agentcore',
+  'openai', 'perplexity', 'gemini', 'claude', 'meta', 'brave', 'tavily', 'exa', 'serpapi', 'firecrawl', 'agentcore',
 ];
 
 export function searchFunctionName(providerId: string): string {
